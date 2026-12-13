@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Multiple Game — Real Arcade & Board Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: #111827;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 42%);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-arcade {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    .game-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.94));
+      backdrop-filter: blur(12px);
+    }
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 14px 32px -12px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-arcade {
+      transition: transform 0.12s ease, filter 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-arcade:active { transform: scale(0.95); }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #0b1120;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    @keyframes slideInToast {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideInToast 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Toast Container for Achievements & Rewards -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="App.showPortal()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-arcade text-lg sm:text-xl font-black tracking-wider bg-gradient-to-r from-sky-400 via-blue-400 to-amber-300 bg-clip-text text-transparent">
+            MULTIPLE GAME
+          </span>
+          <span class="hidden sm:block text-[10px] uppercase tracking-widest text-slate-400 font-semibold">
+            Realistic 4-in-1 Arcade App
+          </span>
+        </div>
+      </button>
+
+      <!-- Player Wallet, Garage & Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Coins Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-xs font-extrabold text-amber-400" title="Earned Coins">
+          <span>🪙</span>
+          <span id="uiCoins">0</span>
+        </div>
+
+        <!-- Level Badge -->
+        <button onclick="App.openProfileModal()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="uiPlayerName">Player</span>
+          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[10px]">LV <span id="uiLevel">1</span></span>
+        </button>
+
+        <!-- Garage / Shop Button -->
+        <button onclick="App.openShopModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400 flex items-center gap-1.5 btn-arcade" title="Upgrades & Themes">
+          <span>🛠️</span>
+          <span class="hidden md:inline">Garage</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="App.toggleSound()" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sky-400 transition-colors" title="Toggle Sound">
+          <svg id="soundIconOn" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="soundIconOff" class="w-5 h-5 hidden text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Back to Lobby -->
+        <button id="backLobbyBtn" onclick="App.showPortal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold shadow-lg btn-arcade">
+          <span>← Lobby</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN PORTAL VIEW -->
+  <main id="portalView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Hero Banner -->
+    <section class="relative rounded-3xl overflow-hidden border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/50 p-6 sm:p-10 mb-9 shadow-2xl">
+      <div class="relative z-10 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-4">
+          <span>● Real Physics • Dynamic Audio • Save Progress</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight mb-3">
+          Play Real-Feel <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-amber-300">Arcade & Board</span> Classics
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+          Earn coins across all 4 games, unlock custom vehicles and board themes in the Garage, level up your profile, and chase achievements.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="App.launchGame('ludo')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
+            🎲 Play Ludo Master
+          </button>
+          <button onclick="App.launchGame('car')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg btn-arcade">
+            🏎️ Drive Highway Car
+          </button>
+          <button onclick="App.openProfileModal()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm btn-arcade">
+            🏆 Achievements (<span id="uiAchCount">0</span>/6)
+          </button>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex absolute right-10 top-1/2 -translate-y-1/2 gap-5 opacity-20 pointer-events-none select-none text-7xl">
+        <span>🎲</span><span>🚴</span><span>🏍️</span><span>🏎️</span>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="App.filterGames('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition-all">
+          All Games (4)
+        </button>
+        <button onclick="App.filterGames('board')" data-filter="board" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">
+          🎲 Board Strategy
+        </button>
+        <button onclick="App.filterGames('racing')" data-filter="racing" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">
+          🏁 Highway & Sports
+        </button>
+      </div>
+      <div class="text-xs text-slate-400">
+        Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">P</kbd> anytime to Pause
+      </div>
+    </div>
+
+    <!-- 4 Game Cards -->
+    <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- 1. Ludo -->
+      <div data-category="board" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
+        <div class="h-44 bg-gradient-to-br from-amber-900/30 via-slate-900 to-emerald-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
+          <div class="grid grid-cols-2 gap-2 w-24 h-24 p-2 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl">
+            <div class="rounded-lg bg-rose-600 flex items-center justify-center text-white font-bold text-xs">R</div>
+            <div class="rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">G</div>
+            <div class="rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs">B</div>
+            <div class="rounded-lg bg-amber-400 flex items-center justify-center text-slate-950 font-bold text-xs">Y</div>
+          </div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-amber-400">
+            1v1 / 4P / PASS & PLAY
+          </span>
+          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
+            Wins: <strong id="best-ludo" class="text-amber-400">0</strong>
+          </span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white mb-1.5">Ludo Master Pro</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Authentic 15x15 board, safe stars, capture bonuses, animated token hops, and smart AI opponents.
+            </p>
+          </div>
+          <button onclick="App.launchGame('ludo')" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
+            PLAY LUDO
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Cycling -->
+      <div data-category="racing" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
+        <div class="h-44 bg-gradient-to-br from-emerald-900/30 via-slate-900 to-teal-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
+          <div class="w-24 h-24 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl flex items-center justify-center text-5xl">🚴</div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-emerald-400">
+            MOUNTAIN TRAIL • STAMINA
+          </span>
+          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
+            Best: <strong id="best-cycling" class="text-emerald-400">0m</strong>
+          </span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white mb-1.5">Pro Cycling Rush</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Realistic parallax valley, bunny-hop & tuck controls, stamina sprint, ramps, and dynamic day-to-sunset lighting.
+            </p>
+          </div>
+          <button onclick="App.launchGame('cycling')" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
+            PLAY CYCLING
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Bike -->
+      <div data-category="racing" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
+        <div class="h-44 bg-gradient-to-br from-fuchsia-900/30 via-slate-900 to-purple-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
+          <div class="w-24 h-24 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl flex items-center justify-center text-5xl">🏍️</div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-fuchsia-400">
+            NEAR-MISS COMBO • NITRO
+          </span>
+          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
+            Best: <strong id="best-bike" class="text-fuchsia-400">0</strong>
+          </span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white mb-1.5">Highway Moto Rider</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Split traffic on realistic asphalt, earn near-miss combos, trigger nitro bursts, and collect protective shields.
+            </p>
+          </div>
+          <button onclick="App.launchGame('bike')" class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg btn-arcade">
+            PLAY BIKE
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Car -->
+      <div data-category="racing" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
+        <div class="h-44 bg-gradient-to-br from-sky-900/30 via-slate-900 to-blue-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
+          <div class="w-24 h-24 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl flex items-center justify-center text-5xl">🏎️</div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-sky-400">
+            4-LANE • FUEL • NIGHT MODE
+          </span>
+          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
+            Best: <strong id="best-car" class="text-sky-400">0</strong>
+          </span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-white mb-1.5">Turbo Car Highway</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Manage fuel & armor, toggle real headlights in Night Mode, watch traffic brake lights, and push past 240 KM/H!
+            </p>
+          </div>
+          <button onclick="App.launchGame('car')" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
+            PLAY CAR
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ACTIVE GAME ARENA VIEW -->
+  <section id="gameArenaView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5 flex-col items-center">
+    <!-- Arena Top HUD -->
+    <div class="w-full max-w-[720px] flex flex-wrap items-center justify-between gap-3 mb-3 bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl">
+      <div class="flex items-center gap-3">
+        <span id="arenaGameIcon" class="text-2xl">🎲</span>
+        <div>
+          <h2 id="arenaGameTitle" class="text-base sm:text-lg font-extrabold text-white">Game</h2>
+          <p id="arenaGameSubtitle" class="text-xs text-slate-400">Ready</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="hudStat1" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-sky-400">Score: 0</div>
+        <div id="hudStat2" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-amber-400">Best: 0</div>
+        <div id="hudStat3" class="hidden px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-emerald-400">Speed: 0</div>
+
+        <button id="pauseBtn" onclick="App.togglePause()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors btn-arcade" title="Pause / Resume (P)">
+          <span id="pauseIcon">⏸️</span>
+        </button>
+
+        <button onclick="App.restartCurrentGame()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors btn-arcade" title="Restart">
+          🔄
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas Container -->
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="720" height="540"></canvas>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+        <div class="text-4xl mb-2">⏸️</div>
+        <h3 class="text-2xl font-black text-white mb-2">GAME PAUSED</h3>
+        <p class="text-slate-400 text-sm mb-5">Take a breather or adjust your ride.</p>
+        <div class="flex gap-3">
+          <button onclick="App.togglePause()" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm btn-arcade">RESUME</button>
+          <button onclick="App.showPortal()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm btn-arcade">EXIT</button>
+        </div>
+      </div>
+
+      <!-- Game Over / Victory Overlay -->
+      <div id="canvasOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+        <div id="overlayEmoji" class="text-5xl mb-3">🏆</div>
+        <h3 id="overlayTitle" class="text-2xl sm:text-3xl font-black text-white mb-2">GAME OVER</h3>
+        <p id="overlayMessage" class="text-slate-300 text-sm sm:text-base max-w-md mb-6">Great run!</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="App.restartCurrentGame()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg btn-arcade">
+            PLAY AGAIN
+          </button>
+          <button onclick="App.showPortal()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm btn-arcade">
+            LOBBY
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME-SPECIFIC CONTROLS -->
+    <!-- 1. Ludo Controls -->
+    <div id="controls-ludo" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="ludoModeBtn" onclick="Games.ludo.cycleMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 btn-arcade">
+          Mode: 1v1 vs AI
+        </button>
+        <span id="ludoTurnBadge" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-rose-300">
+          Red's Turn
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="ludoDiceBox" class="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center text-2xl font-black text-amber-400 shadow-inner">
+          🎲
+        </div>
+        <button id="ludoRollBtn" onclick="Games.ludo.rollDice()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
+          ROLL DICE
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Cycling Controls -->
+    <div id="controls-cycling" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs text-slate-400">
+        <strong class="text-slate-200">Keys:</strong> Space/↑ Jump (2x) • ↓ Duck • → Sprint
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <button ontouchstart="Games.cycling.setDuck(true)" ontouchend="Games.cycling.setDuck(false)" onmousedown="Games.cycling.setDuck(true)" onmouseup="Games.cycling.setDuck(false)" class="px-4 py-3 rounded-xl bg-slate-800 active:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 btn-arcade">
+          ⬇ DUCK
+        </button>
+        <button ontouchstart="Games.cycling.setSprint(true)" ontouchend="Games.cycling.setSprint(false)" onmousedown="Games.cycling.setSprint(true)" onmouseup="Games.cycling.setSprint(false)" class="px-4 py-3 rounded-xl bg-amber-600/90 active:bg-amber-500 text-slate-950 text-xs font-extrabold btn-arcade">
+          ⚡ SPRINT
+        </button>
+        <button onclick="Games.cycling.jump()" class="px-5 py-3 rounded-xl bg-emerald-500 active:bg-emerald-400 text-slate-950 text-xs font-extrabold btn-arcade">
+          ⬆ JUMP
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Bike Controls -->
+    <div id="controls-bike" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs text-slate-400">
+        <strong class="text-slate-200">Keys:</strong> ← → Steer • ↑ / Space Nitro • ↓ Brake
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex gap-2">
+          <button ontouchstart="Games.bike.input.left=true" ontouchend="Games.bike.input.left=false" onmousedown="Games.bike.input.left=true" onmouseup="Games.bike.input.left=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">◀</button>
+          <button ontouchstart="Games.bike.input.right=true" ontouchend="Games.bike.input.right=false" onmousedown="Games.bike.input.right=true" onmouseup="Games.bike.input.right=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">▶</button>
+        </div>
+        <button ontouchstart="Games.bike.input.boost=true" ontouchend="Games.bike.input.boost=false" onmousedown="Games.bike.input.boost=true" onmouseup="Games.bike.input.boost=false" class="px-5 py-3 rounded-xl bg-fuchsia-600 text-white font-extrabold text-xs btn-arcade">🔥 NITRO</button>
+      </div>
+    </div>
+
+    <!-- 4. Car Controls -->
+    <div id="controls-car" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button onclick="Games.car.toggleNight()" id="carNightBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 btn-arcade">
+          🌙 Night Lights: OFF
+        </button>
+        <span class="hidden sm:inline text-xs text-slate-400">← → Steer • ↑ Turbo • ↓ Brake • L Lights</span>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex gap-2">
+          <button ontouchstart="Games.car.input.left=true" ontouchend="Games.car.input.left=false" onmousedown="Games.car.input.left=true" onmouseup="Games.car.input.left=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">◀</button>
+          <button ontouchstart="Games.car.input.right=true" ontouchend="Games.car.input.right=false" onmousedown="Games.car.input.right=true" onmouseup="Games.car.input.right=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">▶</button>
+        </div>
+        <div class="flex gap-2">
+          <button ontouchstart="Games.car.input.brake=true" ontouchend="Games.car.input.brake=false" onmousedown="Games.car.input.brake=true" onmouseup="Games.car.input.brake=false" class="px-4 py-3 rounded-xl bg-rose-600/80 text-white font-extrabold text-xs btn-arcade">BRAKE</button>
+          <button ontouchstart="Games.car.input.up=true" ontouchend="Games.car.input.up=false" onmousedown="Games.car.input.up=true" onmouseup="Games.car.input.up=false" class="px-4 py-3 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs btn-arcade">TURBO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GARAGE / SHOP MODAL -->
+  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-xl font-black text-white">🛠️ Garage & Themes</h3>
+          <p class="text-xs text-slate-400">Spend your earned coins to customize every game</p>
+        </div>
+        <button onclick="App.closeModals()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
+      </div>
+      <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE & ACHIEVEMENTS MODAL -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-black text-white">👤 Player Profile</h3>
+        <button onclick="App.closeModals()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 mb-5">
+        <label class="block text-xs font-bold text-slate-400 mb-1.5">PLAYER NAME</label>
+        <div class="flex gap-2">
+          <input id="playerNameInput" type="text" maxlength="16" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500" />
+          <button onclick="App.savePlayerName()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">Save</button>
+        </div>
+        <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+          <span>Level <strong id="modalLevel" class="text-white">1</strong></span>
+          <span id="modalXPText">0 / 100 XP</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
+          <div id="modalXPBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <h4 class="text-sm font-extrabold text-white mb-3">🏆 Achievements</h4>
+      <div id="achievementsList" class="grid grid-cols-1 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- CORE APP & AUDIO ENGINE -->
+  <script>
+    window.Games = {};
+
+    const SHOP_CATALOG = [
+      { id: 'ludo_wood', game: 'ludo', name: 'Royal Walnut Board', desc: 'Warm hardwood Ludo board finish', price: 0, preview: '🪵' },
+      { id: 'ludo_onyx', game: 'ludo', name: 'Midnight Onyx Board', desc: 'Sleek dark tournament board', price: 120, preview: '🖤' },
+      { id: 'car_crimson', game: 'car', name: 'Crimson GT-R', desc: 'Standard factory red coupe', price: 0, preview: '🚗' },
+      { id: 'car_gold', game: 'car', name: '24K Apex Supercar', desc: '+15% faster steering response', price: 200, preview: '🏎️' },
+      { id: 'bike_street', game: 'bike', name: 'Street Sport 600', desc: 'Agile commuter superbike', price: 0, preview: '🏍️' },
+      { id: 'bike_cyber', game: 'bike', name: 'Titanium Hayabusa', desc: '+20% larger nitro tank', price: 180, preview: '⚡' },
+      { id: 'cycle_trail', game: 'cycling', name: 'Mountain Pro Alloy', desc: 'Balanced trail bike', price: 0, preview: '🚲' },
+      { id: 'cycle_carbon', game: 'cycling', name: 'Carbon Aero Racer', desc: 'Faster stamina recovery', price: 150, preview: '🚴' }
+    ];
+
+    const ACHIEVEMENTS_META = [
+      { id: 'first_play', title: 'Arcade Rookie', desc: 'Play your first game session', reward: 25 },
+      { id: 'ludo_win', title: 'Board King', desc: 'Win a match of Ludo Master', reward: 75 },
+      { id: 'cycle_500', title: 'Trail Blazer', desc: 'Reach 500m in Pro Cycling Rush', reward: 60 },
+      { id: 'bike_combo', title: 'Daredevil Rider', desc: 'Reach 5x Near-Miss combo on Bike', reward: 70 },
+      { id: 'car_speed', title: 'Highway Legend', desc: 'Score 1,000+ in Turbo Car Highway', reward: 80 },
+      { id: 'collector', title: 'Garage Collector', desc: 'Unlock any custom item in Garage', reward: 50 }
+    ];
+
+    const App = {
+      canvas: document.getElementById('gameCanvas'),
+      ctx: document.getElementById('gameCanvas').getContext('2d'),
+      activeGame: null,
+      isPaused: false,
+      audioCtx: null,
+
+      state: {
+        name: 'Player 1',
+        coins: 50,
+        xp: 0,
+        level: 1,
+        soundEnabled: true,
+        best: { ludo: 0, cycling: 0, bike: 0, car: 0 },
+        unlocked: ['ludo_wood', 'car_crimson', 'bike_street', 'cycle_trail'],
+        equipped: { ludo: 'ludo_wood', car: 'car_crimson', bike: 'bike_street', cycling: 'cycle_trail' },
+        achievements: []
+      },
+
+      init() {
+        const saved = localStorage.getItem('multiple_game_save_v2');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            this.state = { ...this.state, ...parsed };
+            this.state.best = { ludo: 0, cycling: 0, bike: 0, car: 0, ...(parsed.best || {}) };
+          } catch (e) {}
+        }
+        this.updateUI();
+        this.bindGlobalKeys();
+      },
+
+      save() {
+        localStorage.setItem('multiple_game_save_v2', JSON.stringify(this.state));
+        this.updateUI();
+      },
+
+      updateUI() {
+        document.getElementById('uiCoins').textContent = this.state.coins;
+        document.getElementById('uiPlayerName').textContent = this.state.name;
+        document.getElementById('uiLevel').textContent = this.state.level;
+        document.getElementById('uiAchCount').textContent = this.state.achievements.length;
+
+        document.getElementById('best-ludo').textContent = this.state.best.ludo;
+        document.getElementById('best-cycling').textContent = this.state.best.cycling + 'm';
+        document.getElementById('best-bike').textContent = this.state.best.bike;
+        document.getElementById('best-car').textContent = this.state.best.car;
+
+        document.getElementById('soundIconOn').classList.toggle('hidden', !this.state.soundEnabled);
+        document.getElementById('soundIconOff').classList.toggle('hidden', this.state.soundEnabled);
+      },
+
+      addCoins(amount) {
+        if (amount <= 0) return;
+        this.state.coins += amount;
+        this.save();
+      },
+
+      addXP(amount) {
+        this.state.xp += amount;
+        const needed = this.state.level * 100;
+        if (this.state.xp >= needed) {
+          this.state.xp -= needed;
+          this.state.level += 1;
+          this.state.coins += 40;
+          this.toast('🎉 Level Up!', `Reached Level ${this.state.level} (+40 🪙)`);
+          this.sfx.playWin();
+        }
+        this.save();
+      },
+
+      updateBest(gameKey, score) {
+        if (score > (this.state.best[gameKey] || 0)) {
+          this.state.best[gameKey] = score;
+          this.save();
+          return true;
+        }
+        return false;
+      },
+
+      unlockAchievement(id) {
+        if (this.state.achievements.includes(id)) return;
+        const meta = ACHIEVEMENTS_META.find(a => a.id === id);
+        if (!meta) return;
+        this.state.achievements.push(id);
+        this.state.coins += meta.reward;
+        this.save();
+        this.sfx.playWin();
+        this.toast(`🏆 ${meta.title}`, `${meta.desc} (+${meta.reward} 🪙)`);
+      },
+
+      toast(title, body) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast-enter p-3.5 rounded-2xl bg-slate-900/95 border border-sky-500/40 shadow-2xl backdrop-blur-md';
+        el.innerHTML = `<div class="text-xs font-extrabold text-amber-400">${title}</div><div class="text-[11px] text-slate-200 mt-0.5">${body}</div>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.3s';
+          setTimeout(() => el.remove(), 300);
+        }, 3500);
+      },
+
+      // Procedural Web Audio Sound Synthesizer
+      ensureAudio() {
+        if (!this.state.soundEnabled) return null;
+        if (!this.audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.audioCtx = new AudioContext();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+        return this.audioCtx;
+      },
+
+      sfx: {
+        tone(freq, type, duration, vol = 0.12, slideTo = null) {
+          const ctx = App.ensureAudio();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        },
+        playClick() { this.tone(520, 'sine', 0.06, 0.08); },
+        playDice() { this.tone(240, 'triangle', 0.08, 0.12, 460); },
+        playStep() { this.tone(380, 'sine', 0.07, 0.1, 480); },
+        playCapture() { this.tone(180, 'sawtooth', 0.22, 0.15, 70); },
+        playCoin() {
+          this.tone(880, 'sine', 0.08, 0.1);
+          setTimeout(() => this.tone(1320, 'sine', 0.14, 0.1), 65);
+        },
+        playJump() { this.tone(240, 'sine', 0.18, 0.12, 580); },
+        playBoost() { this.tone(140, 'sawtooth', 0.25, 0.09, 420); },
+        playCrash() { this.tone(120, 'sawtooth', 0.35, 0.2, 35); },
+        playWin() {
+          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.18, 0.12), i * 90));
+        }
+      },
+
+      toggleSound() {
+        this.state.soundEnabled = !this.state.soundEnabled;
+        this.save();
+        if (this.state.soundEnabled) this.sfx.playClick();
+      },
+
+      filterGames(cat) {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === cat;
+          btn.className = active
+            ? 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition-all'
+            : 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all';
+        });
+        document.querySelectorAll('#gamesGrid > div').forEach(card => {
+          card.classList.toggle('hidden', cat !== 'all' && card.dataset.category !== cat);
+        });
+      },
+
+      launchGame(gameKey) {
+        this.sfx.playClick();
+        this.unlockAchievement('first_play');
+        this.stopActiveGame();
+
+        this.activeGame = gameKey;
+        this.isPaused = false;
+        document.getElementById('pauseOverlay').classList.add('hidden');
+        document.getElementById('canvasOverlay').classList.add('hidden');
+
+        document.getElementById('portalView').classList.add('hidden');
+        document.getElementById('gameArenaView').classList.remove('hidden');
+        document.getElementById('gameArenaView').classList.add('flex');
+        document.getElementById('backLobbyBtn').classList.remove('hidden');
+        document.getElementById('backLobbyBtn').classList.add('flex');
+
+        ['ludo', 'cycling', 'bike', 'car'].forEach(k => {
+          document.getElementById(`controls-${k}`).classList.toggle('hidden', k !== gameKey);
+        });
+
+        const meta = {
+          ludo: { icon: '🎲', title: 'Ludo Master Pro', sub: 'Roll 6 to unlock, land on stars for safety' },
+          cycling: { icon: '🚴', title: 'Pro Cycling Rush', sub: 'Jump obstacles, hit ramps, manage stamina' },
+          bike: { icon: '🏍️', title: 'Highway Moto Rider', sub: 'Near-miss cars for combo multipliers' },
+          car: { icon: '🏎️', title: 'Turbo Car Highway', sub: 'Watch brake lights, collect fuel & armor' }
+        }[gameKey];
+
+        document.getElementById('arenaGameIcon').textContent = meta.icon;
+        document.getElementById('arenaGameTitle').textContent = meta.title;
+        document.getElementById('arenaGameSubtitle').textContent = meta.sub;
+        document.getElementById('pauseBtn').classList.toggle('hidden', gameKey === 'ludo');
+        document.getElementById('hudStat3').classList.toggle('hidden', gameKey === 'ludo');
+
+        if (window.Games[gameKey]) {
+          window.Games[gameKey].start();
+        }
+      },
+
+      stopActiveGame() {
+        if (this.activeGame && window.Games[this.activeGame]) {
+          window.Games[this.activeGame].stop();
+        }
+        this.activeGame = null;
+      },
+
+      showPortal() {
+        this.stopActiveGame();
+        document.getElementById('gameArenaView').classList.add('hidden');
+        document.getElementById('gameArenaView').classList.remove('flex');
+        document.getElementById('portalView').classList.remove('hidden');
+        document.getElementById('backLobbyBtn').classList.add('hidden');
+        document.getElementById('backLobbyBtn').classList.remove('flex');
+      },
+
+      restartCurrentGame() {
+        if (!this.activeGame || !window.Games[this.activeGame]) return;
+        this.isPaused = false;
+        document.getElementById('pauseOverlay').classList.add('hidden');
+        document.getElementById('canvasOverlay').classList.add('hidden');
+        window.Games[this.activeGame].restart();
+      },
+
+      togglePause() {
+        if (!this.activeGame || this.activeGame === 'ludo') return;
+        if (!document.getElementById('canvasOverlay').classList.contains('hidden')) return;
+        this.isPaused = !this.isPaused;
+        document.getElementById('pauseOverlay').classList.toggle('hidden', !this.isPaused);
+        document.getElementById('pauseIcon').textContent = this.isPaused ? '▶️' : '⏸️';
+      },
+
+      setHUD({ stat1, stat2, stat3 }) {
+        if (stat1 !== undefined) document.getElementById('hudStat1').textContent = stat1;
+        if (stat2 !== undefined) document.getElementById('hudStat2').textContent = stat2;
+        if (stat3 !== undefined) document.getElementById('hudStat3').textContent = stat3;
+      },
+
+      showOverlay({ emoji, title, message }) {
+        document.getElementById('overlayEmoji').textContent = emoji;
+        document.getElementById('overlayTitle').textContent = title;
+        document.getElementById('overlayMessage').textContent = message;
+        document.getElementById('canvasOverlay').classList.remove('hidden');
+      },
+
+      hideOverlay() {
+        document.getElementById('canvasOverlay').classList.add('hidden');
+      },
+
+      bindGlobalKeys() {
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'p' || e.key === 'P') {
+            this.togglePause();
+          }
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) && this.activeGame) {
+            if (document.activeElement.tagName !== 'INPUT') e.preventDefault();
+          }
+        });
+      },
+
+      // Shop & Profile Modals
+      openShopModal() {
+        this.renderShop();
+        document.getElementById('shopModal').classList.remove('hidden');
+      },
+
+      renderShop() {
+        const grid = document.getElementById('shopItemsGrid');
+        grid.innerHTML = SHOP_CATALOG.map(item => {
+          const owned = this.state.unlocked.includes(item.id);
+          const equipped = this.state.equipped[item.game] === item.id;
+          let btnHtml = '';
+          if (equipped) {
+            btnHtml = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-xs font-extrabold">EQUIPPED</span>`;
+          } else if (owned) {
+            btnHtml = `<button onclick="App.equipItem('${item.id}')" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold">EQUIP</button>`;
+          } else {
+            const canBuy = this.state.coins >= item.price;
+            btnHtml = `<button onclick="App.buyItem('${item.id}')" class="px-3.5 py-1.5 rounded-xl ${canBuy ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold">🪙 ${item.price}</button>`;
+          }
+          return `
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl">${item.preview}</div>
+                <div>
+                  <div class="text-sm font-extrabold text-white">${item.name}</div>
+                  <div class="text-[11px] text-slate-400">${item.desc}</div>
+                </div>
+              </div>
+              ${btnHtml}
+            </div>
+          `;
+        }).join('');
+      },
+
+      buyItem(id) {
+        const item = SHOP_CATALOG.find(i => i.id === id);
+        if (!item || this.state.coins < item.price || this.state.unlocked.includes(id)) return;
+        this.state.coins -= item.price;
+        this.state.unlocked.push(id);
+        this.state.equipped[item.game] = id;
+        this.sfx.playWin();
+        this.unlockAchievement('collector');
+        this.save();
+        this.renderShop();
+      },
+
+      equipItem(id) {
+        const item = SHOP_CATALOG.find(i => i.id === id);
+        if (!item || !this.state.unlocked.includes(id)) return;
+        this.state.equipped[item.game] = id;
+        this.sfx.playClick();
+        this.save();
+        this.renderShop();
+      },
+
+      openProfileModal() {
+        document.getElementById('playerNameInput').value = this.state.name;
+        document.getElementById('modalLevel').textContent = this.state.level;
+        const needed = this.state.level * 100;
+        document.getElementById('modalXPText').textContent = `${this.state.xp} / ${needed} XP`;
+        document.getElementById('modalXPBar').style.width = `${Math.min(100, (this.state.xp / needed) * 100)}%`;
+
+        const list = document.getElementById('achievementsList');
+        list.innerHTML = ACHIEVEMENTS_META.map(a => {
+          const done = this.state.achievements.includes(a.id);
+          return `
+            <div class="p-3 rounded-xl border ${done ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-950 border-slate-800 opacity-65'} flex items-center justify-between">
+              <div>
+                <div class="text-xs font-extrabold ${done ? 'text-emerald-400' : 'text-slate-300'}">${done ? '✅' : '🔒'} ${a.title}</div>
+                <div class="text-[11px] text-slate-400">${a.desc}</div>
+              </div>
+              <span class="text-xs font-bold text-amber-400">+${a.reward} 🪙</span>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('profileModal').classList.remove('hidden');
+      },
+
+      savePlayerName() {
+        const val = document.getElementById('playerNameInput').value.trim();
+        if (val) {
+          this.state.name = val;
+          this.save();
+          this.sfx.playClick();
+          this.toast('Saved', `Player name set to ${val}`);
+        }
+      },
+
+      closeModals() {
+        document.getElementById('shopModal').classList.add('hidden');
+        document.getElementById('profileModal').classList.add('hidden');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+
+  <!-- MODULAR GAMES FOLDER -->
+  <script src="games/ludo.js"></script>
+  <script src="games/cycling.js"></script>
+  <script src="games/bike.js"></script>
+  <script src="games/car.js"></script>
+</body>
+</html>
