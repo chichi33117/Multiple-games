@@ -1,866 +1,1856 @@
+```html
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Multiple Game — Real Arcade & Board Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #070b14;
-      --card-bg: #111827;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Apex &amp; Summit Arcade</title>
+<style>
+  :root {
+    --bg-dark: #06090f;
+    --bg-card: #0d121c;
+    --bg-card-2: #141c2b;
+    --gold: #f5b942;
+    --red: #e63946;
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
 
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-dark);
-      color: #f8fafc;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.12) 0%, transparent 42%),
-        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 42%);
-      min-height: 100vh;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    h1, h2, h3, .font-arcade {
-      font-family: 'Orbitron', sans-serif;
-    }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    overflow-x: hidden;
+  }
 
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #070b14; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(230, 57, 70, 0.14), transparent 42%),
+      radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.12), transparent 45%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 8px);
+  }
 
-    .game-card {
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-      background: linear-gradient(155deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.94));
-      backdrop-filter: blur(12px);
-    }
-    .game-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 14px 32px -12px rgba(56, 189, 248, 0.35);
-    }
+  /* ==================== PORTAL MENU & CORNER WALLET ==================== */
+  #portal-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 20px;
+    gap: 16px;
+  }
 
-    .btn-arcade {
-      transition: transform 0.12s ease, filter 0.15s ease;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .btn-arcade:active { transform: scale(0.95); }
+  .portal-header {
+    width: 100%;
+    max-width: 1340px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, rgba(20, 27, 41, 0.95), rgba(10, 14, 22, 0.95));
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    border-radius: 16px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+  }
 
-    .canvas-wrapper {
-      position: relative;
-      width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
-      border-radius: 1rem;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      background: #0b1120;
-    }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      touch-action: none;
-    }
+  .brand-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #e63946, #f59e0b);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: -1px;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(230, 57, 70, 0.45);
+    flex-shrink: 0;
+  }
 
-    @keyframes slideInToast {
-      from { transform: translateX(120%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
+  .brand-title {
+    font-size: clamp(1.1rem, 2.1vw, 1.6rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ffffff 0%, #f5b942 60%, #e63946 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brand-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Corner Wallet + Withdraw Cluster */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .wallet-widget {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(6, 10, 18, 0.9);
+    border: 1.5px solid rgba(16, 185, 129, 0.42);
+    border-radius: 12px;
+    padding: 6px 8px 6px 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  .wallet-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 112px;
+  }
+
+  .wallet-top-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .wallet-lbl {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .wallet-bal {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #34d399;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wallet-mini-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .wallet-mini-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #22d3ee);
+    transition: width 0.25s ease;
+  }
+
+  .withdraw-corner-btn {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid rgba(16, 185, 129, 0.55);
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+  }
+
+  .withdraw-corner-btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  .withdraw-corner-btn.ready {
+    background: linear-gradient(135deg, #10b981, #22d3ee);
+    color: #03141a;
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.65);
+    animation: readyPulse 1.4s infinite alternate;
+  }
+
+  @keyframes readyPulse {
+    from { box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    to { box-shadow: 0 0 24px rgba(34, 211, 238, 0.9); }
+  }
+
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-main);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+  }
+
+  .pill-btn:hover {
+    background: rgba(245, 185, 66, 0.16);
+    border-color: var(--gold);
+  }
+
+  .cards-grid {
+    width: 100%;
+    max-width: 1340px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1040px) {
+    .cards-grid {
+      grid-template-columns: 1fr;
+      max-width: 540px;
     }
-    .toast-enter { animation: slideInToast 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-  </style>
+    .portal-header {
+      flex-direction: column;
+      text-align: center;
+    }
+    .header-actions {
+      justify-content: center;
+    }
+  }
+
+  .game-card {
+    background: linear-gradient(175deg, var(--bg-card-2) 0%, var(--bg-card) 100%);
+    border: 1.5px solid rgba(245, 185, 66, 0.3);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(230, 57, 70, 0.72);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7), 0 0 26px rgba(230, 57, 70, 0.16);
+  }
+
+  .logo-stage {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: radial-gradient(circle at 50% 45%, #172030 0%, #070a10 85%);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .logo-stage svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .card-lvl-ribbon {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(7, 10, 16, 0.88);
+    border: 1px solid rgba(245, 185, 66, 0.6);
+    color: var(--gold);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+
+  .card-reward-ribbon {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(6, 78, 59, 0.88);
+    border: 1px solid rgba(52, 211, 153, 0.6);
+    color: #6ee7b7;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+
+  .card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fff;
+  }
+
+  .mode-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(245, 185, 66, 0.15);
+    color: var(--gold);
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    white-space: nowrap;
+  }
+
+  .card-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.38;
+  }
+
+  .control-block {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .block-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mode-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .mode-opt {
+    padding: 7px 4px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+
+  .mode-opt.active {
+    background: linear-gradient(135deg, rgba(230, 57, 70, 0.9), rgba(217, 119, 6, 0.9));
+    border-color: rgba(255, 210, 120, 0.7);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(230, 57, 70, 0.35);
+  }
+
+  .card-actions-col {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-dual-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .secondary-card-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(34, 211, 238, 0.38);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(9, 14, 24, 0.96));
+    color: #e2e8f0;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 0.18s ease;
+  }
+
+  .secondary-card-btn:hover {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.12);
+    color: #fff;
+  }
+
+  .secondary-card-btn.levels-btn {
+    border-color: rgba(245, 185, 66, 0.42);
+  }
+  .secondary-card-btn.levels-btn:hover {
+    border-color: var(--gold);
+    background: rgba(245, 185, 66, 0.12);
+  }
+
+  .sub-tag {
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--cyan);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .levels-btn .sub-tag {
+    color: var(--gold);
+  }
+
+  .play-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(90deg, #e63946 0%, #f59e0b 100%);
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 8px 22px rgba(230, 57, 70, 0.4);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .play-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .play-btn:active { transform: scale(0.98); }
+
+  .portal-footer {
+    width: 100%;
+    max-width: 1340px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    margin: 0 2px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  /* ==================== MODALS: CUSTOMIZE, LEVELS (60), WITHDRAWAL ==================== */
+  .portal-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    background: rgba(4, 7, 13, 0.85);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .portal-modal.active { display: flex; }
+
+  .studio-shell {
+    width: min(940px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(165deg, #131b2b 0%, #090d16 100%);
+    border: 1.5px solid rgba(245, 185, 66, 0.45);
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.88);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .studio-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .studio-sub {
+    font-size: 0.75rem;
+    color: var(--cyan);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .studio-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .studio-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Customizer Body */
+  .garage-body {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 20px;
+    padding: 20px 22px;
+  }
+
+  @media (max-width: 780px) {
+    .garage-body { grid-template-columns: 1fr; }
+  }
+
+  .garage-preview-wrap {
+    background: radial-gradient(circle at 50% 35%, #1e293b 0%, #070a10 88%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  #garage-preview-canvas {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .preview-tools {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .garage-controls { display: flex; flex-direction: column; gap: 12px; }
+
+  .g-section {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .g-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .g-label span:last-child { color: var(--gold); }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { border-color: #ffffff; box-shadow: 0 0 0 2.5px var(--gold); transform: scale(1.12); }
+
+  .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .g-chip {
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .g-chip.active { background: rgba(34, 211, 238, 0.2); border-color: var(--cyan); color: #fff; }
+
+  .studio-footer {
+    padding: 14px 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .gf-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .gf-btn.save { background: linear-gradient(90deg, #0284c7, #22d3ee); color: #03101a; border-color: transparent; }
+  .gf-btn.race { background: linear-gradient(90deg, #e63946, #f59e0b); border-color: transparent; }
+  .gf-btn.emerald { background: linear-gradient(90deg, #059669, #10b981); border-color: transparent; }
+  .gf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Levels 60 Grid Modal */
+  .levels-summary {
+    padding: 12px 22px;
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .levels-grid {
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+  }
+
+  .lvl-tile {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 11px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: #fff;
+  }
+
+  .lvl-tile:hover:not(.locked) {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    background: rgba(245, 185, 66, 0.14);
+  }
+
+  .lvl-tile.cleared {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .lvl-tile.current {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.16);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+  }
+
+  .lvl-tile.locked {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .lvl-num { font-size: 1rem; font-weight: 900; }
+  .lvl-status { font-size: 0.66rem; font-weight: 800; color: #34d399; }
+  .lvl-tile.locked .lvl-status { color: var(--text-muted); }
+  .lvl-tile.current .lvl-status { color: var(--cyan); }
+
+  /* Withdrawal Modal */
+  .withdraw-body {
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .withdraw-body { grid-template-columns: 1fr; }
+  }
+
+  .w-panel {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .w-big-balance {
+    font-size: 2.3rem;
+    font-weight: 900;
+    color: #34d399;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .w-progress-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .w-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #22d3ee);
+    transition: width 0.3s ease;
+  }
+
+  .w-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .w-status-pill.locked {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+  }
+
+  .w-status-pill.approved-ready {
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.6);
+    color: #6ee7b7;
+  }
+
+  .w-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .w-field label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .w-input, .w-select {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .w-input:focus, .w-select:focus {
+    border-color: var(--cyan);
+  }
+
+  .w-history {
+    max-height: 140px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .w-tx {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+  }
+
+  /* ==================== GAME SCREEN (16:9 RESPONSIVE STAGE) ==================== */
+  #game-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #030508;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  #game-screen.active { display: flex; }
+
+  #arcade-frame {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    background: #0a0f18;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+  }
+
+  #game-canvas { width: 100%; height: 100%; display: block; }
+
+  /* ==================== IN-GAME HUD (EXACT 5-ZONE LAYOUT) ==================== */
+  #hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+
+  #hud-top-left {
+    position: absolute;
+    top: 2.8%;
+    left: 1.8%;
+    width: 17.2%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .minimap-box {
+    width: 100%;
+    aspect-ratio: 1.08 / 1;
+    border-radius: 12%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), 0 0 18px rgba(34, 211, 238, 0.18);
+    background: #07111e;
+    position: relative;
+  }
+
+  #minimap-canvas { width: 100%; height: 100%; display: block; }
+
+  .minimap-pos-tag {
+    position: absolute;
+    bottom: 4%;
+    right: 5%;
+    background: rgba(7, 10, 16, 0.88);
+    border: 1px solid rgba(245, 185, 66, 0.75);
+    color: #fff;
+    padding: 2% 6%;
+    border-radius: 6px;
+    font-size: clamp(9px, 1.05vw, 13px);
+    font-weight: 900;
+  }
+
+  .minimap-3d-badge {
+    position: absolute;
+    top: 5%;
+    left: 6%;
+    background: rgba(6, 182, 212, 0.28);
+    border: 1px solid rgba(34, 211, 238, 0.6);
+    color: #67e8f9;
+    padding: 1% 5%;
+    border-radius: 4px;
+    font-size: clamp(7px, 0.75vw, 10px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+
+  #hud-top-center {
+    position: absolute;
+    top: 1.8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15.5%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .speedo-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    position: relative;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
+  }
+
+  #speedo-canvas { width: 100%; height: 100%; display: block; }
+
+  .finish-progress-wrap {
+    width: 118%;
+    background: rgba(8, 12, 20, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 2px 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    backdrop-filter: blur(4px);
+  }
+
+  .progress-track { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; }
+  .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #22d3ee, #f5b942, #e63946); border-radius: 999px; transition: width 0.08s linear; }
+  .progress-label { font-size: clamp(8px, 0.9vw, 11px); font-weight: 800; color: #e2e8f0; white-space: nowrap; }
+
+  #hud-top-right {
+    position: absolute;
+    top: 2.8%;
+    right: 1.8%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .top-right-bar { display: flex; align-items: center; gap: 6px; }
+
+  .hud-pill-btn {
+    height: clamp(26px, 3.2vw, 38px);
+    padding: 0 clamp(8px, 1vw, 13px);
+    border-radius: 999px;
+    background: rgba(10, 15, 24, 0.82);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #f8fafc;
+    font-size: clamp(9px, 1vw, 13px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  .hud-pill-btn.light-low { border-color: #fde047; background: rgba(234, 179, 8, 0.26); color: #fef08a; box-shadow: 0 0 16px rgba(250, 204, 21, 0.45); }
+  .hud-pill-btn.light-high { border-color: #38bdf8; background: rgba(56, 189, 248, 0.34); color: #e0f2fe; box-shadow: 0 0 22px rgba(56, 189, 248, 0.7); }
+
+  .hud-icon-btn {
+    width: clamp(26px, 3.2vw, 38px);
+    height: clamp(26px, 3.2vw, 38px);
+    border-radius: 50%;
+    background: rgba(10, 15, 24, 0.82);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    font-size: clamp(11px, 1.25vw, 16px);
+    font-weight: 900;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  .race-status-pills { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+
+  .status-chip {
+    background: rgba(10, 15, 24, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: clamp(9px, 1vw, 12px);
+    font-weight: 800;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+  }
+
+  .status-chip.gold { border-color: rgba(245, 185, 66, 0.55); color: #fde047; }
+  .status-chip.warn { border-color: #ef4444; background: rgba(185, 28, 28, 0.78); color: #fff; animation: pulseWarn 0.5s infinite alternate; }
+  .status-chip.draft { border-color: #22d3ee; background: rgba(6, 182, 212, 0.35); color: #cffafe; }
+
+  @keyframes pulseWarn { from { opacity: 0.75; } to { opacity: 1; } }
+
+  .corner-controls {
+    position: absolute;
+    bottom: 3%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 0.9vw, 12px);
+    pointer-events: auto;
+  }
+
+  #hud-bottom-left { left: 2.2%; align-items: flex-start; }
+  #hud-bottom-right { right: 2.2%; align-items: flex-end; }
+
+  .compact-row { display: flex; gap: clamp(6px, 0.8vw, 10px); }
+
+  .ctrl-compact {
+    min-width: clamp(54px, 6.4vw, 84px);
+    height: clamp(26px, 3.1vw, 38px);
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: rgba(10, 15, 25, 0.72);
+    color: #f8fafc;
+    font-size: clamp(9px, 0.98vw, 12px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  .ctrl-compact.brake.active, .ctrl-compact.brake:active { background: rgba(239, 68, 68, 0.85); border-color: #fecaca; box-shadow: 0 0 16px rgba(239, 68, 68, 0.75); transform: scale(0.95); }
+  .ctrl-compact.gas.active, .ctrl-compact.gas:active { background: rgba(16, 185, 129, 0.85); border-color: #a7f3d0; box-shadow: 0 0 16px rgba(16, 185, 129, 0.75); transform: scale(0.95); }
+  .ctrl-compact.boost { border-color: rgba(34, 211, 238, 0.65); color: #67e8f9; }
+  .ctrl-compact.boost.active, .ctrl-compact.boost:active { background: rgba(6, 182, 212, 0.9); border-color: #ffffff; color: #fff; box-shadow: 0 0 20px rgba(34, 211, 238, 0.9); transform: scale(0.95); }
+
+  .ctrl-steer {
+    width: clamp(72px, 8.8vw, 118px);
+    height: clamp(50px, 6vw, 78px);
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    background: radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.78), rgba(9, 13, 22, 0.86));
+    color: #ffffff;
+    font-size: clamp(11px, 1.25vw, 16px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .ctrl-steer .arrow-glyph { font-size: clamp(15px, 1.8vw, 24px); line-height: 1; }
+  .ctrl-steer.active, .ctrl-steer:active { border-color: #22d3ee; background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.55), rgba(14, 116, 144, 0.85)); box-shadow: 0 0 26px rgba(34, 211, 238, 0.85); transform: scale(0.95); }
+
+  /* ==================== OVERLAYS ==================== */
+  .game-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 8, 14, 0.74);
+    backdrop-filter: blur(6px);
+  }
+
+  .game-overlay.active { display: flex; }
+
+  #countdown-overlay { background: rgba(5, 8, 14, 0.28); backdrop-filter: none; pointer-events: none; }
+
+  .countdown-text {
+    font-size: clamp(4rem, 11vw, 8.5rem);
+    font-weight: 900;
+    font-style: italic;
+    color: #fff;
+    text-shadow: 0 0 35px rgba(245, 185, 66, 0.9), 0 8px 0 #b45309;
+    animation: popCount 0.55s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .countdown-text.go { color: #4ade80; text-shadow: 0 0 40px rgba(74, 222, 128, 0.95), 0 8px 0 #15803d; }
+
+  @keyframes popCount {
+    0% { transform: scale(1.9); opacity: 0; }
+    60% { transform: scale(0.95); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-box {
+    width: min(90%, 480px);
+    background: linear-gradient(175deg, rgba(20, 27, 42, 0.97), rgba(9, 13, 22, 0.98));
+    border: 2px solid rgba(245, 185, 66, 0.55);
+    border-radius: 20px;
+    padding: clamp(16px, 2.6vw, 26px);
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-box.fail { border-color: rgba(239, 68, 68, 0.78); }
+  .modal-kicker { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .modal-box.fail .modal-kicker { color: #f87171; }
+  .modal-title { font-size: clamp(1.4rem, 3vw, 2.05rem); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+
+  .reward-banner {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #6ee7b7;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+
+  .stat-cell { display: flex; flex-direction: column; gap: 3px; }
+  .stat-lbl { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-val { font-size: clamp(0.92rem, 1.7vw, 1.2rem); font-weight: 900; color: #fff; }
+  .stat-val.gold { color: var(--gold); }
+
+  .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+  .modal-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .modal-btn {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .modal-btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+  .modal-btn.primary { background: linear-gradient(90deg, #e63946, #f59e0b); border-color: rgba(255, 220, 140, 0.5); }
+  .modal-btn.secondary { background: linear-gradient(90deg, #0284c7, #22d3ee); border-color: rgba(186, 230, 253, 0.5); color: #04101a; }
+  .modal-btn.emerald { background: linear-gradient(90deg, #059669, #10b981); border-color: rgba(167, 243, 208, 0.5); }
+</style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
-  <!-- Toast Container for Achievements & Rewards -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+<!-- ==================== PORTAL MENU ==================== -->
+<div id="portal-screen">
+  <header class="portal-header">
+    <div class="brand-wrap">
+      <div class="brand-badge">A&amp;S</div>
+      <div>
+        <div class="brand-title">Apex &amp; Summit Arcade</div>
+        <div class="brand-sub">60 Levels Per Game • $0.08 Per Level Clear • HD 3D Racing</div>
+      </div>
+    </div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
-      <button onclick="App.showPortal()" class="flex items-center gap-3 text-left group focus:outline-none">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+    <!-- TOP-RIGHT CORNER WALLET & WITHDRAWAL -->
+    <div class="header-actions">
+      <div class="wallet-widget">
+        <div class="wallet-info">
+          <div class="wallet-top-row">
+            <span class="wallet-lbl">BALANCE</span>
+            <span class="wallet-bal" id="portal-wallet-bal">$0.00</span>
+          </div>
+          <div class="wallet-mini-bar">
+            <div class="wallet-mini-fill" id="portal-wallet-fill"></div>
+          </div>
         </div>
-        <div>
-          <span class="font-arcade text-lg sm:text-xl font-black tracking-wider bg-gradient-to-r from-sky-400 via-blue-400 to-amber-300 bg-clip-text text-transparent">
-            MULTIPLE GAME
-          </span>
-          <span class="hidden sm:block text-[10px] uppercase tracking-widest text-slate-400 font-semibold">
-            Realistic 4-in-1 Arcade App
-          </span>
-        </div>
-      </button>
-
-      <!-- Player Wallet, Garage & Controls -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Coins Badge -->
-        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 text-xs font-extrabold text-amber-400" title="Earned Coins">
-          <span>🪙</span>
-          <span id="uiCoins">0</span>
-        </div>
-
-        <!-- Level Badge -->
-        <button onclick="App.openProfileModal()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 transition-colors">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="uiPlayerName">Player</span>
-          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[10px]">LV <span id="uiLevel">1</span></span>
-        </button>
-
-        <!-- Garage / Shop Button -->
-        <button onclick="App.openShopModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400 flex items-center gap-1.5 btn-arcade" title="Upgrades & Themes">
-          <span>🛠️</span>
-          <span class="hidden md:inline">Garage</span>
-        </button>
-
-        <!-- Sound Toggle -->
-        <button id="soundToggleBtn" onclick="App.toggleSound()" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sky-400 transition-colors" title="Toggle Sound">
-          <svg id="soundIconOn" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-          </svg>
-          <svg id="soundIconOff" class="w-5 h-5 hidden text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-          </svg>
-        </button>
-
-        <!-- Back to Lobby -->
-        <button id="backLobbyBtn" onclick="App.showPortal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold shadow-lg btn-arcade">
-          <span>← Lobby</span>
+        <button class="withdraw-corner-btn" id="open-withdraw-btn" type="button">
+          <span>💳</span>
+          <span>WITHDRAW</span>
         </button>
       </div>
+
+      <button class="pill-btn" id="portal-sound-btn" type="button">
+        <span id="portal-sound-icon">🔊</span>
+        <span id="portal-sound-label">SOUND: ON</span>
+      </button>
     </div>
   </header>
 
-  <!-- MAIN PORTAL VIEW -->
-  <main id="portalView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-    <!-- Hero Banner -->
-    <section class="relative rounded-3xl overflow-hidden border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/50 p-6 sm:p-10 mb-9 shadow-2xl">
-      <div class="relative z-10 max-w-2xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-4">
-          <span>● Real Physics • Dynamic Audio • Save Progress</span>
+  <main class="cards-grid">
+    <!-- CARD 1: COASTAL SPRINT - APEX RACING -->
+    <article class="game-card" data-mode="car">
+      <div class="logo-stage">
+        <span class="card-lvl-ribbon" id="card-lvl-car">LVL 1 / 60</span>
+        <span class="card-reward-ribbon">+$0.08 / LVL</span>
+        <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coastal Sprint - Apex Racing Logo">
+          <defs>
+            <linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="55%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#1e3a5f"/>
+            </linearGradient>
+            <linearGradient id="cs-metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="50%" stop-color="#94a3b8"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+            <linearGradient id="cs-title-1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="45%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </linearGradient>
+            <linearGradient id="cs-title-2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="60%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <clipPath id="cs-circle-clip"><circle cx="240" cy="128" r="96"/></clipPath>
+          </defs>
+
+          <g transform="translate(332,36) rotate(12)">
+            <rect x="0" y="0" width="6" height="92" fill="#cbd5e1"/>
+            <g transform="translate(6,2)">
+              <rect width="70" height="44" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+              <path d="M0 0h14v11H0zm28 0h14v11H28zm28 0h14v11H56zM14 11h14v11H14zm28 0h14v11H42zM0 22h14v11H0zm28 0h14v11H28zm28 0h14v11H56zM14 33h14v11H14zm28 0h14v11H42z" fill="#f8fafc"/>
+            </g>
+          </g>
+
+          <circle cx="240" cy="128" r="103" fill="#0b111c" stroke="url(#cs-metal)" stroke-width="5"/>
+          <g clip-path="url(#cs-circle-clip)">
+            <rect x="135" y="28" width="210" height="200" fill="url(#cs-sky)"/>
+            <circle cx="196" cy="94" r="24" fill="#fef08a" opacity="0.85"/>
+            <path d="M140 120 L235 120 L205 224 L140 224 Z" fill="#0284c7"/>
+            <path d="M142 135 Q172 130 198 136 M145 152 Q176 146 202 154" stroke="#bae6fd" stroke-width="2.5" fill="none" opacity="0.7"/>
+            <path d="M210 120 Q260 72 340 92 L340 150 L200 150 Z" fill="#4d7c0f"/>
+            <path d="M175 224 Q205 152 295 118 L340 124 Q282 162 275 224 Z" fill="#1e293b"/>
+            <path d="M225 224 Q242 158 312 121" stroke="#facc15" stroke-width="3" stroke-dasharray="10 6" fill="none"/>
+            <g transform="translate(242, 86)">
+              <ellipse cx="48" cy="46" rx="46" ry="8" fill="#000" opacity="0.55"/>
+              <path d="M6 34 Q14 16 38 14 L72 14 Q92 18 96 32 L92 42 L8 42 Z" class="svg-car-paint" fill="#dc2626" stroke="#111827" stroke-width="2"/>
+              <path d="M28 16 L66 16 L76 26 L24 26 Z" fill="#0f172a"/>
+              <path d="M12 31 L28 31 L24 36 L12 35 Z" fill="#fef08a"/>
+              <path d="M72 31 L88 30 L88 35 L74 36 Z" fill="#fef08a"/>
+              <circle cx="24" cy="41" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="78" cy="41" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+            </g>
+          </g>
+
+          <path d="M148 34 Q240 12 332 34 L322 58 Q240 38 158 58 Z" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>
+          <text x="240" y="34" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900" letter-spacing="1.2">CHAMPIONSHIP TOUR</text>
+          <text x="240" y="48" text-anchor="middle" fill="#fbbf24" font-size="8.5" font-weight="800" letter-spacing="1">COASTAL HIGHWAY SERIES</text>
+
+          <path d="M92 178 A105 105 0 0 1 136 74" fill="none" stroke="#0f172a" stroke-width="34" stroke-linecap="round"/>
+          <path d="M92 178 A105 105 0 0 1 124 88" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+          <path d="M124 88 A105 105 0 0 1 142 71" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+          <text x="82" y="188" fill="#67e8f9" font-size="11" font-weight="900">N₂O</text>
+          <text x="101" y="156" fill="#fff" font-size="10" font-weight="800">1</text>
+          <text x="103" y="136" fill="#fff" font-size="10" font-weight="800">2</text>
+          <text x="110" y="116" fill="#fff" font-size="10" font-weight="800">3</text>
+          <text x="122" y="99" fill="#fff" font-size="10" font-weight="800">4</text>
+          <text x="136" y="88" fill="#fca5a5" font-size="10" font-weight="800">5</text>
+
+          <g transform="translate(362, 206)">
+            <circle cx="0" cy="0" r="24" fill="#94a3b8" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="0" cy="0" r="10" fill="#334155"/>
+            <path d="M12 -22 A25 25 0 0 1 24 14 L14 10 A15 15 0 0 0 6 -12 Z" fill="#dc2626" stroke="#fff" stroke-width="1"/>
+          </g>
+
+          <g transform="skewX(-9)">
+            <text x="275" y="196" text-anchor="middle" fill="url(#cs-title-1)" stroke="#090d14" stroke-width="8" paint-order="stroke" font-size="54" font-weight="900" letter-spacing="2">COASTAL</text>
+            <text x="278" y="246" text-anchor="middle" fill="url(#cs-title-2)" stroke="#090d14" stroke-width="8" paint-order="stroke" font-size="54" font-weight="900" letter-spacing="3">SPRINT</text>
+          </g>
+
+          <path d="M135 256 L345 256 L332 282 L148 282 Z" fill="#dc2626" stroke="#f8fafc" stroke-width="2"/>
+          <text x="240" y="274" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900" letter-spacing="3">APEX RACING</text>
+        </svg>
+      </div>
+
+      <div class="card-info">
+        <div class="card-title-row">
+          <h2 class="card-title">COASTAL SPRINT</h2>
+          <span class="mode-badge">Car • 60 Levels</span>
         </div>
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight mb-3">
-          Play Real-Feel <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-amber-300">Arcade & Board</span> Classics
-        </h1>
-        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-          Earn coins across all 4 games, unlock custom vehicles and board themes in the Garage, level up your profile, and chase achievements.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <button onclick="App.launchGame('ludo')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
-            🎲 Play Ludo Master
-          </button>
-          <button onclick="App.launchGame('car')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg btn-arcade">
-            🏎️ Drive Highway Car
-          </button>
-          <button onclick="App.openProfileModal()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm btn-arcade">
-            🏆 Achievements (<span id="uiAchCount">0</span>/6)
-          </button>
+        <p class="card-desc">HD coastal villas &amp; ocean highway with drift physics, N₂O flames, full headlight beams, and 60 progressive stages.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="block-label">
+          <span>Select Mode</span>
+          <span class="selected-submode-label" data-mode="car">Championship Race</span>
+        </div>
+        <div class="mode-switcher" data-mode="car">
+          <button class="mode-opt active" data-sub="race" type="button">RACE</button>
+          <button class="mode-opt" data-sub="time" type="button">TIME ATTACK</button>
+          <button class="mode-opt" data-sub="pro" type="button">PRO APEX</button>
         </div>
       </div>
 
-      <div class="hidden lg:flex absolute right-10 top-1/2 -translate-y-1/2 gap-5 opacity-20 pointer-events-none select-none text-7xl">
-        <span>🎲</span><span>🚴</span><span>🏍️</span><span>🏎️</span>
-      </div>
-    </section>
-
-    <!-- Category Filters -->
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
-      <div class="flex items-center gap-2 overflow-x-auto pb-1">
-        <button onclick="App.filterGames('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition-all">
-          All Games (4)
+      <div class="card-actions-col">
+        <div class="card-dual-row">
+          <button class="secondary-card-btn levels-btn" data-levels="car" type="button">
+            <span>🗺 LEVELS (60)</span>
+            <span class="sub-tag" id="lvl-tag-car">Stage 1 Selected</span>
+          </button>
+          <button class="secondary-card-btn" data-customize="car" type="button">
+            <span>⚙ CUSTOMIZE</span>
+            <span class="sub-tag" id="cust-tag-car">Apex Red • Metallic</span>
+          </button>
+        </div>
+        <button class="play-btn" data-play="car" type="button">
+          <span>▶</span>
+          <span id="play-label-car">PLAY LEVEL 1</span>
         </button>
-        <button onclick="App.filterGames('board')" data-filter="board" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">
-          🎲 Board Strategy
+      </div>
+    </article>
+
+    <!-- CARD 2: SUMMIT CYCLING - REACH THE PEAK -->
+    <article class="game-card" data-mode="cycling">
+      <div class="logo-stage">
+        <span class="card-lvl-ribbon" id="card-lvl-cycling">LVL 1 / 60</span>
+        <span class="card-reward-ribbon">+$0.08 / LVL</span>
+        <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Summit Cycling - Reach the Peak Logo">
+          <defs>
+            <linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="55%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <linearGradient id="sc-title-1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="50%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="sc-title-2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="55%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#065f46"/>
+            </linearGradient>
+            <clipPath id="sc-circle-clip"><circle cx="240" cy="128" r="96"/></clipPath>
+          </defs>
+
+          <g transform="translate(332,36) rotate(12)">
+            <rect x="0" y="0" width="6" height="92" fill="#cbd5e1"/>
+            <g transform="translate(6,2)">
+              <rect width="70" height="44" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+              <path d="M0 0h14v11H0zm28 0h14v11H28zm28 0h14v11H56zM14 11h14v11H14zm28 0h14v11H42zM0 22h14v11H0zm28 0h14v11H28zm28 0h14v11H56zM14 33h14v11H14zm28 0h14v11H42z" fill="#f8fafc"/>
+            </g>
+          </g>
+
+          <circle cx="240" cy="128" r="103" fill="#0b111c" stroke="#cbd5e1" stroke-width="5"/>
+          <g clip-path="url(#sc-circle-clip)">
+            <rect x="135" y="28" width="210" height="200" fill="url(#sc-sky)"/>
+            <polygon points="135,145 188,66 238,145" fill="#475569"/>
+            <polygon points="188,66 170,94 185,90 194,98 206,92" fill="#ffffff"/>
+            <polygon points="200,148 262,56 335,148" fill="#334155"/>
+            <polygon points="262,56 241,88 256,82 268,93 282,84" fill="#f8fafc"/>
+            <path d="M155 224 Q205 162 295 142 L338 152 Q265 184 268 224 Z" fill="#1e293b"/>
+            <path d="M210 224 Q238 174 316 147" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="9 6" fill="none"/>
+
+            <g transform="translate(222, 92)">
+              <circle cx="16" cy="48" r="14" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+              <circle cx="58" cy="48" r="14" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+              <path d="M16 48 L36 30 L58 48 M36 30 L32 48 L52 34" fill="none" class="svg-cycle-paint" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M26 30 L42 18 L52 24" fill="none" class="svg-cycle-paint" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="46" cy="11" r="6.5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+              <path d="M36 34 L30 48" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <path d="M148 34 Q240 12 332 34 L322 58 Q240 38 158 58 Z" fill="#0f172a" stroke="#67e8f9" stroke-width="2.5"/>
+          <text x="240" y="34" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900" letter-spacing="1.2">ALPINE GRAND TOUR</text>
+          <text x="240" y="48" text-anchor="middle" fill="#34d399" font-size="8.5" font-weight="800" letter-spacing="1">HIGH ALTITUDE CLIMB</text>
+
+          <path d="M92 178 A105 105 0 0 1 136 74" fill="none" stroke="#0f172a" stroke-width="34" stroke-linecap="round"/>
+          <path d="M92 178 A105 105 0 0 1 136 74" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+          <text x="80" y="188" fill="#6ee7b7" font-size="10" font-weight="900">RPM</text>
+          <text x="98" y="156" fill="#fff" font-size="9.5" font-weight="800">60</text>
+          <text x="103" y="132" fill="#fff" font-size="9.5" font-weight="800">80</text>
+          <text x="115" y="108" fill="#fff" font-size="9.5" font-weight="800">100</text>
+          <text x="132" y="88" fill="#fde047" font-size="9.5" font-weight="800">MAX</text>
+
+          <g transform="translate(362, 206)">
+            <circle cx="0" cy="0" r="23" fill="#0f172a" stroke="#67e8f9" stroke-width="3"/>
+            <circle cx="0" cy="0" r="14" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="0" cy="0" r="5" fill="#10b981"/>
+          </g>
+
+          <g transform="skewX(-8)">
+            <text x="272" y="196" text-anchor="middle" fill="url(#sc-title-1)" stroke="#090d14" stroke-width="8" paint-order="stroke" font-size="52" font-weight="900" letter-spacing="2">SUMMIT</text>
+            <text x="276" y="246" text-anchor="middle" fill="url(#sc-title-2)" stroke="#090d14" stroke-width="8" paint-order="stroke" font-size="48" font-weight="900" letter-spacing="2">CYCLING</text>
+          </g>
+
+          <path d="M128 256 L352 256 L338 282 L142 282 Z" fill="#0284c7" stroke="#f8fafc" stroke-width="2"/>
+          <text x="240" y="274" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" letter-spacing="2.5">REACH THE PEAK</text>
+        </svg>
+      </div>
+
+      <div class="card-info">
+        <div class="card-title-row">
+          <h2 class="card-title">SUMMIT CYCLING</h2>
+          <span class="mode-badge">Cycling • 60 Levels</span>
+        </div>
+        <p class="card-desc">Alpine chalets, carbon aero cyclists, cadence slope physics, peloton drafting, and 60 mountain climb stages.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="block-label">
+          <span>Select Mode</span>
+          <span class="selected-submode-label" data-mode="cycling">Championship Race</span>
+        </div>
+        <div class="mode-switcher" data-mode="cycling">
+          <button class="mode-opt active" data-sub="race" type="button">RACE</button>
+          <button class="mode-opt" data-sub="time" type="button">TIME ATTACK</button>
+          <button class="mode-opt" data-sub="pro" type="button">KING OF PEAK</button>
+        </div>
+      </div>
+
+      <div class="card-actions-col">
+        <div class="card-dual-row">
+          <button class="secondary-card-btn levels-btn" data-levels="cycling" type="button">
+            <span>🗺 LEVELS (60)</span>
+            <span class="sub-tag" id="lvl-tag-cycling">Stage 1 Selected</span>
+          </button>
+          <button class="secondary-card-btn" data-customize="cycling" type="button">
+            <span>⚙ CUSTOMIZE</span>
+            <span class="sub-tag" id="cust-tag-cycling">Emerald GT • Gloss</span>
+          </button>
+        </div>
+        <button class="play-btn" data-play="cycling" type="button">
+          <span>▶</span>
+          <span id="play-label-cycling">PLAY LEVEL 1</span>
         </button>
-        <button onclick="App.filterGames('racing')" data-filter="racing" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">
-          🏁 Highway & Sports
+      </div>
+    </article>
+
+    <!-- CARD 3: ALPINE RIDGE MOTO -->
+    <article class="game-card" data-mode="moto">
+      <div class="logo-stage">
+        <span class="card-lvl-ribbon" id="card-lvl-moto">LVL 1 / 60</span>
+        <span class="card-reward-ribbon">+$0.08 / LVL</span>
+        <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alpine Ridge Moto Logo">
+          <defs>
+            <linearGradient id="am-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#312e81"/>
+              <stop offset="55%" stop-color="#be123c"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+            <linearGradient id="am-title-1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="am-title-2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="50%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+            <clipPath id="am-circle-clip"><circle cx="240" cy="128" r="96"/></clipPath>
+          </defs>
+
+          <g transform="translate(332,36) rotate(12)">
+            <rect x="0" y="0" width="6" height="92" fill="#cbd5e1"/>
+            <g transform="translate(6,2)">
+              <rect width="70" height="44" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+              <path d="M0 0h14v11H0zm28 0h14v11H28zm28 0h14v11H56zM14 11h14v11H14zm28 0h14v11H42zM0 22h14v11H0zm28 0h14v11H28zm28 0h14v11H56zM14 33h14v11H14zm28 0h14v11H42z" fill="#f8fafc"/>
+            </g>
+          </g>
+
+          <circle cx="240" cy="128" r="103" fill="#0b111c" stroke="#f59e0b" stroke-width="5"/>
+          <g clip-path="url(#am-circle-clip)">
+            <rect x="135" y="28" width="210" height="200" fill="url(#am-sky)"/>
+            <polygon points="135,142 185,78 242,135 292,70 345,140 345,170 135,170" fill="#1e1b4b"/>
+            <path d="M148 224 Q208 148 320 128 L345 140 Q270 176 268 224 Z" fill="#111827"/>
+            <path d="M198 224 Q238 158 328 134" stroke="#f59e0b" stroke-width="3" stroke-dasharray="11 6" fill="none"/>
+
+            <g transform="translate(222, 86) rotate(-18 45 45)">
+              <ellipse cx="44" cy="58" rx="34" ry="6" fill="#000" opacity="0.5"/>
+              <circle cx="20" cy="46" r="12" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+              <circle cx="68" cy="46" r="12" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+              <path d="M18 38 L40 24 L74 28 L78 44 L24 44 Z" class="svg-moto-paint" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+              <path d="M64 26 L75 24 L72 34 Z" fill="#38bdf8"/>
+              <path d="M24 32 Q36 12 56 18 L52 28 L28 36 Z" fill="#0f172a" stroke="#f8fafc" stroke-width="1.5"/>
+              <circle cx="56" cy="14" r="7.5" class="svg-moto-paint" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+              <path d="M58 11 L64 13 L59 17 Z" fill="#0f172a"/>
+            </g>
+          </g>
+
+          <path d="M148 34 Q240 12 332 34 L322 58 Q240 38 158 58 Z" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
+          <text x="240" y="34" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900" letter-spacing="1.2">SUPERBIKE MASTERS</text>
+          <text x="240" y="48" text-anchor="middle" fill="#fb923c" font-size="8.5" font-weight="800" letter-spacing="1">MOUNTAIN PASS GP</text>
+
+          <path d="M92 178 A105 105 0 0 1 136 74" fill="none" stroke="#0f172a" stroke-width="34" stroke-linecap="round"/>
+          <path d="M92 178 A105 105 0 0 1 124 88" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M124 88 A105 105 0 0 1 142 71" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+          <text x="80" y="188" fill="#fbbf24" font-size="10" font-weight="900">14k</text>
+          <text x="101" y="156" fill="#fff" font-size="9.5" font-weight="800">6</text>
+          <text x="104" y="135" fill="#fff" font-size="9.5" font-weight="800">8</text>
+          <text x="111" y="114" fill="#fff" font-size="9.5" font-weight="800">10</text>
+          <text x="125" y="96" fill="#fca5a5" font-size="9.5" font-weight="800">12</text>
+
+          <g transform="translate(362, 206)">
+            <circle cx="0" cy="0" r="23" fill="#1e293b" stroke="#f97316" stroke-width="4"/>
+            <circle cx="0" cy="0" r="11" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+          </g>
+
+          <g transform="skewX(-9)">
+            <text x="273" y="192" text-anchor="middle" fill="url(#am-title-1)" stroke="#090d14" stroke-width="8" paint-order="stroke" font-size="40" font-weight="900" letter-spacing="1.5">ALPINE RIDGE</text>
+            <text x="278" y="246" text-anchor="middle" fill="url(#am-title-2)" stroke="#090d14" stroke-width="8" paint-order="stroke" font-size="56" font-weight="900" letter-spacing="4">MOTO</text>
+          </g>
+
+          <path d="M135 256 L345 256 L332 282 L148 282 Z" fill="#ea580c" stroke="#f8fafc" stroke-width="2"/>
+          <text x="240" y="274" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" letter-spacing="3">SUPERBIKE GP</text>
+        </svg>
+      </div>
+
+      <div class="card-info">
+        <div class="card-title-row">
+          <h2 class="card-title">ALPINE RIDGE MOTO</h2>
+          <span class="mode-badge">Moto • 60 Levels</span>
+        </div>
+        <p class="card-desc">HD knee-down superbikes, lit mountain lodges, xenon cornering lights, and 60 intense alpine ridge stages.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="block-label">
+          <span>Select Mode</span>
+          <span class="selected-submode-label" data-mode="moto">Championship Race</span>
+        </div>
+        <div class="mode-switcher" data-mode="moto">
+          <button class="mode-opt active" data-sub="race" type="button">RACE</button>
+          <button class="mode-opt" data-sub="time" type="button">TIME ATTACK</button>
+          <button class="mode-opt" data-sub="pro" type="button">TT MASTER</button>
+        </div>
+      </div>
+
+      <div class="card-actions-col">
+        <div class="card-dual-row">
+          <button class="secondary-card-btn levels-btn" data-levels="moto" type="button">
+            <span>🗺 LEVELS (60)</span>
+            <span class="sub-tag" id="lvl-tag-moto">Stage 1 Selected</span>
+          </button>
+          <button class="secondary-card-btn" data-customize="moto" type="button">
+            <span>⚙ CUSTOMIZE</span>
+            <span class="sub-tag" id="cust-tag-moto">Sunburst • Metallic</span>
+          </button>
+        </div>
+        <button class="play-btn" data-play="moto" type="button">
+          <span>▶</span>
+          <span id="play-label-moto">PLAY LEVEL 1</span>
         </button>
       </div>
-      <div class="text-xs text-slate-400">
-        Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">P</kbd> anytime to Pause
-      </div>
-    </div>
-
-    <!-- 4 Game Cards -->
-    <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <!-- 1. Ludo -->
-      <div data-category="board" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
-        <div class="h-44 bg-gradient-to-br from-amber-900/30 via-slate-900 to-emerald-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
-          <div class="grid grid-cols-2 gap-2 w-24 h-24 p-2 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl">
-            <div class="rounded-lg bg-rose-600 flex items-center justify-center text-white font-bold text-xs">R</div>
-            <div class="rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-xs">G</div>
-            <div class="rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs">B</div>
-            <div class="rounded-lg bg-amber-400 flex items-center justify-center text-slate-950 font-bold text-xs">Y</div>
-          </div>
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-amber-400">
-            1v1 / 4P / PASS & PLAY
-          </span>
-          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
-            Wins: <strong id="best-ludo" class="text-amber-400">0</strong>
-          </span>
-        </div>
-        <div class="p-5 flex-1 flex flex-col justify-between">
-          <div>
-            <h3 class="text-lg font-extrabold text-white mb-1.5">Ludo Master Pro</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Authentic 15x15 board, safe stars, capture bonuses, animated token hops, and smart AI opponents.
-            </p>
-          </div>
-          <button onclick="App.launchGame('ludo')" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
-            PLAY LUDO
-          </button>
-        </div>
-      </div>
-
-      <!-- 2. Cycling -->
-      <div data-category="racing" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
-        <div class="h-44 bg-gradient-to-br from-emerald-900/30 via-slate-900 to-teal-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
-          <div class="w-24 h-24 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl flex items-center justify-center text-5xl">🚴</div>
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-emerald-400">
-            MOUNTAIN TRAIL • STAMINA
-          </span>
-          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
-            Best: <strong id="best-cycling" class="text-emerald-400">0m</strong>
-          </span>
-        </div>
-        <div class="p-5 flex-1 flex flex-col justify-between">
-          <div>
-            <h3 class="text-lg font-extrabold text-white mb-1.5">Pro Cycling Rush</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Realistic parallax valley, bunny-hop & tuck controls, stamina sprint, ramps, and dynamic day-to-sunset lighting.
-            </p>
-          </div>
-          <button onclick="App.launchGame('cycling')" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
-            PLAY CYCLING
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. Bike -->
-      <div data-category="racing" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
-        <div class="h-44 bg-gradient-to-br from-fuchsia-900/30 via-slate-900 to-purple-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
-          <div class="w-24 h-24 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl flex items-center justify-center text-5xl">🏍️</div>
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-fuchsia-400">
-            NEAR-MISS COMBO • NITRO
-          </span>
-          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
-            Best: <strong id="best-bike" class="text-fuchsia-400">0</strong>
-          </span>
-        </div>
-        <div class="p-5 flex-1 flex flex-col justify-between">
-          <div>
-            <h3 class="text-lg font-extrabold text-white mb-1.5">Highway Moto Rider</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Split traffic on realistic asphalt, earn near-miss combos, trigger nitro bursts, and collect protective shields.
-            </p>
-          </div>
-          <button onclick="App.launchGame('bike')" class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg btn-arcade">
-            PLAY BIKE
-          </button>
-        </div>
-      </div>
-
-      <!-- 4. Car -->
-      <div data-category="racing" class="game-card rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
-        <div class="h-44 bg-gradient-to-br from-sky-900/30 via-slate-900 to-blue-900/30 relative flex items-center justify-center p-6 border-b border-slate-800/80">
-          <div class="w-24 h-24 rounded-2xl bg-slate-950/80 border border-white/10 shadow-xl flex items-center justify-center text-5xl">🏎️</div>
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-sky-400">
-            4-LANE • FUEL • NIGHT MODE
-          </span>
-          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 text-[11px] font-semibold text-slate-300">
-            Best: <strong id="best-car" class="text-sky-400">0</strong>
-          </span>
-        </div>
-        <div class="p-5 flex-1 flex flex-col justify-between">
-          <div>
-            <h3 class="text-lg font-extrabold text-white mb-1.5">Turbo Car Highway</h3>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              Manage fuel & armor, toggle real headlights in Night Mode, watch traffic brake lights, and push past 240 KM/H!
-            </p>
-          </div>
-          <button onclick="App.launchGame('car')" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
-            PLAY CAR
-          </button>
-        </div>
-      </div>
-    </div>
+    </article>
   </main>
 
-  <!-- ACTIVE GAME ARENA VIEW -->
-  <section id="gameArenaView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5 flex-col items-center">
-    <!-- Arena Top HUD -->
-    <div class="w-full max-w-[720px] flex flex-wrap items-center justify-between gap-3 mb-3 bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl">
-      <div class="flex items-center gap-3">
-        <span id="arenaGameIcon" class="text-2xl">🎲</span>
-        <div>
-          <h2 id="arenaGameTitle" class="text-base sm:text-lg font-extrabold text-white">Game</h2>
-          <p id="arenaGameSubtitle" class="text-xs text-slate-400">Ready</p>
+  <footer class="portal-footer">
+    Clear any new level (+$0.08) across 180 total stages (60 per game) • Reach <strong>$10.00</strong> to approve withdrawal in the corner Wallet &nbsp;|&nbsp;
+    <span class="kbd">A</span><span class="kbd">D</span> Steer &nbsp; <span class="kbd">W</span> Gas &nbsp; <span class="kbd">S</span> Brake &nbsp; <span class="kbd">SPACE</span> Boost &nbsp; <span class="kbd">L</span> Lights &nbsp; <span class="kbd">P</span> Pause
+  </footer>
+</div>
+
+<!-- ==================== PRO GARAGE CUSTOMIZER MODAL ==================== -->
+<div class="portal-modal" id="customize-modal">
+  <div class="studio-shell">
+    <div class="studio-header">
+      <div>
+        <div class="studio-sub" id="garage-mode-sub">COASTAL SPRINT STUDIO</div>
+        <h2 class="studio-title" id="garage-mode-title">HD VEHICLE CUSTOMIZER</h2>
+      </div>
+      <button class="studio-close" id="garage-close-btn" type="button">✕</button>
+    </div>
+
+    <div class="garage-body">
+      <div class="garage-preview-wrap">
+        <canvas id="garage-preview-canvas" width="520" height="325"></canvas>
+        <div class="preview-tools">
+          <button class="pill-btn" id="garage-test-light" type="button">💡 TEST HEADLIGHTS</button>
+          <button class="pill-btn" id="garage-test-boost" type="button">🔥 TEST BOOST</button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <div id="hudStat1" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-sky-400">Score: 0</div>
-        <div id="hudStat2" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-amber-400">Best: 0</div>
-        <div id="hudStat3" class="hidden px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-emerald-400">Speed: 0</div>
-
-        <button id="pauseBtn" onclick="App.togglePause()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors btn-arcade" title="Pause / Resume (P)">
-          <span id="pauseIcon">⏸️</span>
-        </button>
-
-        <button onclick="App.restartCurrentGame()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors btn-arcade" title="Restart">
-          🔄
-        </button>
+      <div class="garage-controls">
+        <div class="g-section">
+          <div class="g-label"><span>Primary Body Paint</span><span id="g-paint-name">Apex Red</span></div>
+          <div class="swatches" id="g-paint-swatches"></div>
+        </div>
+        <div class="g-section">
+          <div class="g-label"><span>Racing Accent / Trim</span><span id="g-accent-name">Gold Trim</span></div>
+          <div class="swatches" id="g-accent-swatches"></div>
+        </div>
+        <div class="g-section">
+          <div class="g-label"><span>Finish &amp; Headlight Bulb</span><span id="g-finish-name">Metallic</span></div>
+          <div class="chip-row" id="g-finish-chips">
+            <button class="g-chip active" data-finish="metallic" type="button">METALLIC</button>
+            <button class="g-chip" data-finish="gloss" type="button">GLOSS</button>
+            <button class="g-chip" data-finish="matte" type="button">CARBON MATTE</button>
+          </div>
+          <div class="chip-row" id="g-bulb-chips" style="margin-top:4px;">
+            <button class="g-chip active" data-bulb="led" type="button">WHITE LED</button>
+            <button class="g-chip" data-bulb="xenon" type="button">ICE XENON</button>
+            <button class="g-chip" data-bulb="rally" type="button">RALLY GOLD</button>
+          </div>
+        </div>
+        <div class="g-section">
+          <div class="g-label"><span>Performance Setup</span><span id="g-tune-name">Balanced</span></div>
+          <div class="chip-row" id="g-tune-chips">
+            <button class="g-chip active" data-tune="balanced" type="button">BALANCED</button>
+            <button class="g-chip" data-tune="speed" type="button">TOP SPEED</button>
+            <button class="g-chip" data-tune="accel" type="button">QUICK ACCEL</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Canvas Container -->
-    <div class="canvas-wrapper">
-      <canvas id="gameCanvas" width="720" height="540"></canvas>
-
-      <!-- Pause Overlay -->
-      <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
-        <div class="text-4xl mb-2">⏸️</div>
-        <h3 class="text-2xl font-black text-white mb-2">GAME PAUSED</h3>
-        <p class="text-slate-400 text-sm mb-5">Take a breather or adjust your ride.</p>
-        <div class="flex gap-3">
-          <button onclick="App.togglePause()" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm btn-arcade">RESUME</button>
-          <button onclick="App.showPortal()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm btn-arcade">EXIT</button>
-        </div>
-      </div>
-
-      <!-- Game Over / Victory Overlay -->
-      <div id="canvasOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
-        <div id="overlayEmoji" class="text-5xl mb-3">🏆</div>
-        <h3 id="overlayTitle" class="text-2xl sm:text-3xl font-black text-white mb-2">GAME OVER</h3>
-        <p id="overlayMessage" class="text-slate-300 text-sm sm:text-base max-w-md mb-6">Great run!</p>
-        <div class="flex flex-wrap justify-center gap-3">
-          <button onclick="App.restartCurrentGame()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg btn-arcade">
-            PLAY AGAIN
-          </button>
-          <button onclick="App.showPortal()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm btn-arcade">
-            LOBBY
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- GAME-SPECIFIC CONTROLS -->
-    <!-- 1. Ludo Controls -->
-    <div id="controls-ludo" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="ludoModeBtn" onclick="Games.ludo.cycleMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 btn-arcade">
-          Mode: 1v1 vs AI
-        </button>
-        <span id="ludoTurnBadge" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-rose-300">
-          Red's Turn
-        </span>
-      </div>
-      <div class="flex items-center gap-3">
-        <div id="ludoDiceBox" class="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center text-2xl font-black text-amber-400 shadow-inner">
-          🎲
-        </div>
-        <button id="ludoRollBtn" onclick="Games.ludo.rollDice()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg btn-arcade">
-          ROLL DICE
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. Cycling Controls -->
-    <div id="controls-cycling" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs text-slate-400">
-        <strong class="text-slate-200">Keys:</strong> Space/↑ Jump (2x) • ↓ Duck • → Sprint
-      </div>
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-        <button ontouchstart="Games.cycling.setDuck(true)" ontouchend="Games.cycling.setDuck(false)" onmousedown="Games.cycling.setDuck(true)" onmouseup="Games.cycling.setDuck(false)" class="px-4 py-3 rounded-xl bg-slate-800 active:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 btn-arcade">
-          ⬇ DUCK
-        </button>
-        <button ontouchstart="Games.cycling.setSprint(true)" ontouchend="Games.cycling.setSprint(false)" onmousedown="Games.cycling.setSprint(true)" onmouseup="Games.cycling.setSprint(false)" class="px-4 py-3 rounded-xl bg-amber-600/90 active:bg-amber-500 text-slate-950 text-xs font-extrabold btn-arcade">
-          ⚡ SPRINT
-        </button>
-        <button onclick="Games.cycling.jump()" class="px-5 py-3 rounded-xl bg-emerald-500 active:bg-emerald-400 text-slate-950 text-xs font-extrabold btn-arcade">
-          ⬆ JUMP
-        </button>
-      </div>
-    </div>
-
-    <!-- 3. Bike Controls -->
-    <div id="controls-bike" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs text-slate-400">
-        <strong class="text-slate-200">Keys:</strong> ← → Steer • ↑ / Space Nitro • ↓ Brake
-      </div>
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-        <div class="flex gap-2">
-          <button ontouchstart="Games.bike.input.left=true" ontouchend="Games.bike.input.left=false" onmousedown="Games.bike.input.left=true" onmouseup="Games.bike.input.left=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">◀</button>
-          <button ontouchstart="Games.bike.input.right=true" ontouchend="Games.bike.input.right=false" onmousedown="Games.bike.input.right=true" onmouseup="Games.bike.input.right=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">▶</button>
-        </div>
-        <button ontouchstart="Games.bike.input.boost=true" ontouchend="Games.bike.input.boost=false" onmousedown="Games.bike.input.boost=true" onmouseup="Games.bike.input.boost=false" class="px-5 py-3 rounded-xl bg-fuchsia-600 text-white font-extrabold text-xs btn-arcade">🔥 NITRO</button>
-      </div>
-    </div>
-
-    <!-- 4. Car Controls -->
-    <div id="controls-car" class="hidden w-full max-w-[720px] mt-4 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <button onclick="Games.car.toggleNight()" id="carNightBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 btn-arcade">
-          🌙 Night Lights: OFF
-        </button>
-        <span class="hidden sm:inline text-xs text-slate-400">← → Steer • ↑ Turbo • ↓ Brake • L Lights</span>
-      </div>
-      <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-        <div class="flex gap-2">
-          <button ontouchstart="Games.car.input.left=true" ontouchend="Games.car.input.left=false" onmousedown="Games.car.input.left=true" onmouseup="Games.car.input.left=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">◀</button>
-          <button ontouchstart="Games.car.input.right=true" ontouchend="Games.car.input.right=false" onmousedown="Games.car.input.right=true" onmouseup="Games.car.input.right=false" class="px-5 py-3 rounded-xl bg-slate-800 border border-slate-700 font-extrabold text-sm btn-arcade">▶</button>
-        </div>
-        <div class="flex gap-2">
-          <button ontouchstart="Games.car.input.brake=true" ontouchend="Games.car.input.brake=false" onmousedown="Games.car.input.brake=true" onmouseup="Games.car.input.brake=false" class="px-4 py-3 rounded-xl bg-rose-600/80 text-white font-extrabold text-xs btn-arcade">BRAKE</button>
-          <button ontouchstart="Games.car.input.up=true" ontouchend="Games.car.input.up=false" onmousedown="Games.car.input.up=true" onmouseup="Games.car.input.up=false" class="px-4 py-3 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs btn-arcade">TURBO</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- GARAGE / SHOP MODAL -->
-  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-5">
-        <div>
-          <h3 class="text-xl font-black text-white">🛠️ Garage & Themes</h3>
-          <p class="text-xs text-slate-400">Spend your earned coins to customize every game</p>
-        </div>
-        <button onclick="App.closeModals()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
-      </div>
-      <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    <div class="studio-footer">
+      <button class="gf-btn" id="garage-cancel-btn" type="button">CANCEL</button>
+      <button class="gf-btn save" id="garage-save-btn" type="button">SAVE BUILD</button>
+      <button class="gf-btn race" id="garage-race-btn" type="button">▶ APPLY &amp; RACE</button>
     </div>
   </div>
+</div>
 
-  <!-- PROFILE & ACHIEVEMENTS MODAL -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-5">
-        <h3 class="text-xl font-black text-white">👤 Player Profile</h3>
-        <button onclick="App.closeModals()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
+<!-- ==================== 60-LEVEL SELECTOR MODAL ==================== -->
+<div class="portal-modal" id="levels-modal">
+  <div class="studio-shell">
+    <div class="studio-header">
+      <div>
+        <div class="studio-sub" id="levels-mode-sub">60 PROGRESSIVE STAGES</div>
+        <h2 class="studio-title" id="levels-mode-title">SELECT LEVEL (1 - 60)</h2>
       </div>
+      <button class="studio-close" id="levels-close-btn" type="button">✕</button>
+    </div>
 
-      <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 mb-5">
-        <label class="block text-xs font-bold text-slate-400 mb-1.5">PLAYER NAME</label>
-        <div class="flex gap-2">
-          <input id="playerNameInput" type="text" maxlength="16" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500" />
-          <button onclick="App.savePlayerName()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">Save</button>
-        </div>
-        <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
-          <span>Level <strong id="modalLevel" class="text-white">1</strong></span>
-          <span id="modalXPText">0 / 100 XP</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
-          <div id="modalXPBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all" style="width: 0%"></div>
-        </div>
-      </div>
+    <div class="levels-summary">
+      <span id="levels-cleared-count">Cleared: 0 / 60 (+$0.08 per new level)</span>
+      <span style="color:#6ee7b7;font-weight:800;">Reach $10.00 across games to approve withdrawal!</span>
+    </div>
 
-      <h4 class="text-sm font-extrabold text-white mb-3">🏆 Achievements</h4>
-      <div id="achievementsList" class="grid grid-cols-1 gap-2.5"></div>
+    <div class="levels-grid" id="levels-grid"></div>
+
+    <div class="studio-footer">
+      <button class="gf-btn" id="levels-done-btn" type="button">CLOSE</button>
     </div>
   </div>
+</div>
 
-  <!-- CORE APP & AUDIO ENGINE -->
-  <script>
-    window.Games = {};
+<!-- ==================== WITHDRAWAL & PAYOUT MODAL ==================== -->
+<div class="portal-modal" id="withdraw-modal">
+  <div class="studio-shell">
+    <div class="studio-header">
+      <div>
+        <div class="studio-sub">APEX &amp; SUMMIT REWARD WALLET</div>
+        <h2 class="studio-title">WITHDRAWAL CENTER ($10.00 MIN)</h2>
+      </div>
+      <button class="studio-close" id="withdraw-close-btn" type="button">✕</button>
+    </div>
 
-    const SHOP_CATALOG = [
-      { id: 'ludo_wood', game: 'ludo', name: 'Royal Walnut Board', desc: 'Warm hardwood Ludo board finish', price: 0, preview: '🪵' },
-      { id: 'ludo_onyx', game: 'ludo', name: 'Midnight Onyx Board', desc: 'Sleek dark tournament board', price: 120, preview: '🖤' },
-      { id: 'car_crimson', game: 'car', name: 'Crimson GT-R', desc: 'Standard factory red coupe', price: 0, preview: '🚗' },
-      { id: 'car_gold', game: 'car', name: '24K Apex Supercar', desc: '+15% faster steering response', price: 200, preview: '🏎️' },
-      { id: 'bike_street', game: 'bike', name: 'Street Sport 600', desc: 'Agile commuter superbike', price: 0, preview: '🏍️' },
-      { id: 'bike_cyber', game: 'bike', name: 'Titanium Hayabusa', desc: '+20% larger nitro tank', price: 180, preview: '⚡' },
-      { id: 'cycle_trail', game: 'cycling', name: 'Mountain Pro Alloy', desc: 'Balanced trail bike', price: 0, preview: '🚲' },
-      { id: 'cycle_carbon', game: 'cycling', name: 'Carbon Aero Racer', desc: 'Faster stamina recovery', price: 150, preview: '🚴' }
-    ];
+    <div class="withdraw-body">
+      <div class="w-panel">
+        <div class="g-label"><span>Available Arcade Balance</span><span>+$0.08 / Level</span></div>
+        <div class="w-big-balance" id="w-modal-balance">$0.00</div>
+        <div class="w-progress-track">
+          <div class="w-progress-fill" id="w-modal-fill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);font-weight:700;">
+          <span id="w-needed-text">$10.00 more needed (125 levels)</span>
+          <span>Target: $10.00</span>
+        </div>
 
-    const ACHIEVEMENTS_META = [
-      { id: 'first_play', title: 'Arcade Rookie', desc: 'Play your first game session', reward: 25 },
-      { id: 'ludo_win', title: 'Board King', desc: 'Win a match of Ludo Master', reward: 75 },
-      { id: 'cycle_500', title: 'Trail Blazer', desc: 'Reach 500m in Pro Cycling Rush', reward: 60 },
-      { id: 'bike_combo', title: 'Daredevil Rider', desc: 'Reach 5x Near-Miss combo on Bike', reward: 70 },
-      { id: 'car_speed', title: 'Highway Legend', desc: 'Score 1,000+ in Turbo Car Highway', reward: 80 },
-      { id: 'collector', title: 'Garage Collector', desc: 'Unlock any custom item in Garage', reward: 50 }
-    ];
+        <div id="w-status-pill" class="w-status-pill locked">
+          🔒 WITHDRAWAL LOCKED (MINIMUM $10.00)
+        </div>
 
-    const App = {
-      canvas: document.getElementById('gameCanvas'),
-      ctx: document.getElementById('gameCanvas').getContext('2d'),
-      activeGame: null,
-      isPaused: false,
-      audioCtx: null,
+        <div class="g-label" style="margin-top:6px;"><span>Payout History</span><span id="w-tx-count">0 Approved</span></div>
+        <div class="w-history" id="w-history-list">
+          <div style="font-size:0.78rem;color:var(--text-muted);">No withdrawals yet. Clear levels to earn $0.08 each!</div>
+        </div>
+      </div>
 
-      state: {
-        name: 'Player 1',
-        coins: 50,
-        xp: 0,
-        level: 1,
-        soundEnabled: true,
-        best: { ludo: 0, cycling: 0, bike: 0, car: 0 },
-        unlocked: ['ludo_wood', 'car_crimson', 'bike_street', 'cycle_trail'],
-        equipped: { ludo: 'ludo_wood', car: 'car_crimson', bike: 'bike_street', cycling: 'cycle_trail' },
-        achievements: []
-      },
+      <div class="w-panel">
+        <div class="g-label"><span>Payout Request Form</span><span>$10.00+ Approval</span></div>
+        <div class="w-field">
+          <label for="w-method">Payout Method</label>
+          <select class="w-select" id="w-method">
+            <option value="JazzCash">JazzCash Mobile Wallet</option>
+            <option value="Easypaisa">Easypaisa Account</option>
+            <option value="Bank Transfer">Local Bank Transfer (IBAN)</option>
+            <option value="PayPal">PayPal</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+          </select>
+        </div>
 
-      init() {
-        const saved = localStorage.getItem('multiple_game_save_v2');
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            this.state = { ...this.state, ...parsed };
-            this.state.best = { ludo: 0, cycling: 0, bike: 0, car: 0, ...(parsed.best || {}) };
-          } catch (e) {}
-        }
-        this.updateUI();
-        this.bindGlobalKeys();
-      },
+        <div class="w-field">
+          <label for="w-account">Account Number / Wallet ID</label>
+          <input class="w-input" id="w-account" type="text" placeholder="e.g. 03XX-XXXXXXX or Wallet ID" />
+        </div>
 
-      save() {
-        localStorage.setItem('multiple_game_save_v2', JSON.stringify(this.state));
-        this.updateUI();
-      },
+        <div class="w-field">
+          <label for="w-amount">Withdraw Amount (USD)</label>
+          <input class="w-input" id="w-amount" type="number" step="0.01" min="10.00" value="10.00" />
+        </div>
 
-      updateUI() {
-        document.getElementById('uiCoins').textContent = this.state.coins;
-        document.getElementById('uiPlayerName').textContent = this.state.name;
-        document.getElementById('uiLevel').textContent = this.state.level;
-        document.getElementById('uiAchCount').textContent = this.state.achievements.length;
+        <button class="gf-btn emerald" id="w-submit-btn" type="button" style="width:100%;padding:12px;">
+          APPROVE &amp; WITHDRAW NOW
+        </button>
 
-        document.getElementById('best-ludo').textContent = this.state.best.ludo;
-        document.getElementById('best-cycling').textContent = this.state.best.cycling + 'm';
-        document.getElementById('best-bike').textContent = this.state.best.bike;
-        document.getElementById('best-car').textContent = this.state.best.car;
+        <div id="w-feedback" style="font-size:0.78rem;font-weight:700;min-height:18px;color:#34d399;"></div>
+        <p style="font-size:0.68rem;color:var(--text-muted);line-height:1.35;">
+          Simulated Arcade Reward Ledger: Clear levels across all 3 racing modes (+$0.08 per new level) until your balance reaches $10.00 to unlock instant withdrawal approval.
+        </p>
+      </div>
+    </div>
 
-        document.getElementById('soundIconOn').classList.toggle('hidden', !this.state.soundEnabled);
-        document.getElementById('soundIconOff').classList.toggle('hidden', this.state.soundEnabled);
-      },
+    <div class="studio-footer">
+      <button class="gf-btn" id="withdraw-done-btn" type="button">BACK TO ARCADE</button>
+    </div>
+  </div>
+</div>
 
-      addCoins(amount) {
-        if (amount <= 0) return;
-        this.state.coins += amount;
-        this.save();
-      },
+<!-- ==================== IN-GAME 16:9 STAGE ==================== -->
+<div id="game-screen">
+  <div id="arcade-frame">
+    <canvas id="game-canvas"></canvas>
 
-      addXP(amount) {
-        this.state.xp += amount;
-        const needed = this.state.level * 100;
-        if (this.state.xp >= needed) {
-          this.state.xp -= needed;
-          this.state.level += 1;
-          this.state.coins += 40;
-          this.toast('🎉 Level Up!', `Reached Level ${this.state.level} (+40 🪙)`);
-          this.sfx.playWin();
-        }
-        this.save();
-      },
+    <div id="hud-layer">
+      <!-- TOP-LEFT: LIVE 3D GPS MINIMAP -->
+      <div id="hud-top-left">
+        <div class="minimap-box">
+          <canvas id="minimap-canvas"></canvas>
+          <div class="minimap-3d-badge">3D GPS</div>
+          <div class="minimap-pos-tag" id="hud-pos-tag">1st / 8</div>
+        </div>
+      </div>
 
-      updateBest(gameKey, score) {
-        if (score > (this.state.best[gameKey] || 0)) {
-          this.state.best[gameKey] = score;
-          this.save();
-          return true;
-        }
-        return false;
-      },
+      <!-- TOP-CENTER: CIRCULAR SPEEDOMETER + FINISH PROGRESS BAR -->
+      <div id="hud-top-center">
+        <div class="speedo-box">
+          <canvas id="speedo-canvas"></canvas>
+        </div>
+        <div class="finish-progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="finish-progress-fill"></div>
+          </div>
+          <span class="progress-label" id="finish-progress-label">🏁 4.0 km</span>
+        </div>
+      </div>
 
-      unlockAchievement(id) {
-        if (this.state.achievements.includes(id)) return;
-        const meta = ACHIEVEMENTS_META.find(a => a.id === id);
-        if (!meta) return;
-        this.state.achievements.push(id);
-        this.state.coins += meta.reward;
-        this.save();
-        this.sfx.playWin();
-        this.toast(`🏆 ${meta.title}`, `${meta.desc} (+${meta.reward} 🪙)`);
-      },
+      <!-- TOP-RIGHT: HEADLIGHT TOGGLE + PAUSE + SOUND -->
+      <div id="hud-top-right">
+        <div class="top-right-bar">
+          <button class="hud-pill-btn" id="btn-headlight" type="button" title="Toggle Headlights (L)">
+            <span id="headlight-icon"></span>
+            <span id="headlight-label">LIGHT: OFF</span>
+          </button>
+          <button class="hud-icon-btn" id="btn-pause" type="button" title="Pause (P)">||</button>
+          <button class="hud-icon-btn" id="btn-sound" type="button" title="Mute / Unmute">🔊</button>
+        </div>
+        <div class="race-status-pills">
+          <div class="status-chip gold" id="hud-level-badge">LVL 1 / 60 • +$0.08</div>
+          <div class="status-chip" id="hud-timer">TIME 00:00.0</div>
+          <div class="status-chip" id="hud-checkpoint" style="display:none;">CP TIME 22.0s</div>
+          <div class="status-chip draft" id="hud-draft" style="display:none;">⚡ DRAFTING SLIPSTREAM</div>
+          <div class="status-chip warn" id="hud-offroad-warn" style="display:none;">⚠ OFF-ROAD! AVOID HOUSES</div>
+        </div>
+      </div>
 
-      toast(title, body) {
-        const container = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        el.className = 'toast-enter p-3.5 rounded-2xl bg-slate-900/95 border border-sky-500/40 shadow-2xl backdrop-blur-md';
-        el.innerHTML = `<div class="text-xs font-extrabold text-amber-400">${title}</div><div class="text-[11px] text-slate-200 mt-0.5">${body}</div>`;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          el.style.transition = 'opacity 0.3s';
-          setTimeout(() => el.remove(), 300);
-        }, 3500);
-      },
+      <!-- BOTTOM-LEFT: BRAKE + LARGE GLOWING LEFT -->
+      <div class="corner-controls" id="hud-bottom-left">
+        <div class="compact-row">
+          <button class="ctrl-compact brake" id="btn-brake" type="button">BRAKE</button>
+        </div>
+        <button class="ctrl-steer" id="btn-left" type="button">
+          <span class="arrow-glyph">◀</span>
+          <span>LEFT</span>
+        </button>
+      </div>
 
-      // Procedural Web Audio Sound Synthesizer
-      ensureAudio() {
-        if (!this.state.soundEnabled) return null;
-        if (!this.audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.audioCtx = new AudioContext();
-        }
-        if (this.audioCtx && this.audioCtx.state === 'suspended') {
-          this.audioCtx.resume();
-        }
-        return this.audioCtx;
-      },
+      <!-- BOTTOM-RIGHT: BOOST & GAS + LARGE GLOWING RIGHT -->
+      <div class="corner-controls" id="hud-bottom-right">
+        <div class="compact-row">
+          <button class="ctrl-compact boost" id="btn-boost" type="button">BOOST</button>
+          <button class="ctrl-compact gas" id="btn-gas" type="button">GAS</button>
+        </div>
+        <button class="ctrl-steer" id="btn-right" type="button">
+          <span class="arrow-glyph">▶</span>
+          <span>RIGHT</span>
+        </button>
+      </div>
+    </div>
 
-      sfx: {
-        tone(freq, type, duration, vol = 0.12, slideTo = null) {
-          const ctx = App.ensureAudio();
-          if (!ctx) return;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
-          gain.gain.setValueAtTime(vol, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + duration);
-        },
-        playClick() { this.tone(520, 'sine', 0.06, 0.08); },
-        playDice() { this.tone(240, 'triangle', 0.08, 0.12, 460); },
-        playStep() { this.tone(380, 'sine', 0.07, 0.1, 480); },
-        playCapture() { this.tone(180, 'sawtooth', 0.22, 0.15, 70); },
-        playCoin() {
-          this.tone(880, 'sine', 0.08, 0.1);
-          setTimeout(() => this.tone(1320, 'sine', 0.14, 0.1), 65);
-        },
-        playJump() { this.tone(240, 'sine', 0.18, 0.12, 580); },
-        playBoost() { this.tone(140, 'sawtooth', 0.25, 0.09, 420); },
-        playCrash() { this.tone(120, 'sawtooth', 0.35, 0.2, 35); },
-        playWin() {
-          [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.18, 0.12), i * 90));
-        }
-      },
+    <!-- COUNTDOWN OVERLAY -->
+    <div class="game-overlay" id="countdown-overlay">
+      <div class="countdown-text" id="countdown-text">3</div>
+    </div>
 
-      toggleSound() {
-        this.state.soundEnabled = !this.state.soundEnabled;
-        this.save();
-        if (this.state.soundEnabled) this.sfx.playClick();
-      },
-
-      filterGames(cat) {
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-          const active = btn.dataset.filter === cat;
-          btn.className = active
-            ? 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition-all'
-            : 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all';
-        });
-        document.querySelectorAll('#gamesGrid > div').forEach(card => {
-          card.classList.toggle('hidden', cat !== 'all' && card.dataset.category !== cat);
-        });
-      },
-
-      launchGame(gameKey) {
-        this.sfx.playClick();
-        this.unlockAchievement('first_play');
-        this.stopActiveGame();
-
-        this.activeGame = gameKey;
-        this.isPaused = false;
-        document.getElementById('pauseOverlay').classList.add('hidden');
-        document.getElementById('canvasOverlay').classList.add('hidden');
-
-        document.getElementById('portalView').classList.add('hidden');
-        document.getElementById('gameArenaView').classList.remove('hidden');
-        document.getElementById('gameArenaView').classList.add('flex');
-        document.getElementById('backLobbyBtn').classList.remove('hidden');
-        document.getElementById('backLobbyBtn').classList.add('flex');
-
-        ['ludo', 'cycling', 'bike', 'car'].forEach(k => {
-          document.getElementById(`controls-${k}`).classList.toggle('hidden', k !== gameKey);
-        });
-
-        const meta = {
-          ludo: { icon: '🎲', title: 'Ludo Master Pro', sub: 'Roll 6 to unlock, land on stars for safety' },
-          cycling: { icon: '🚴', title: 'Pro Cycling Rush', sub: 'Jump obstacles, hit ramps, manage stamina' },
-          bike: { icon: '🏍️', title: 'Highway Moto Rider', sub: 'Near-miss cars for combo multipliers' },
-          car: { icon: '🏎️', title: 'Turbo Car Highway', sub: 'Watch brake lights, collect fuel & armor' }
-        }[gameKey];
-
-        document.getElementById('arenaGameIcon').textContent = meta.icon;
-        document.getElementById('arenaGameTitle').textContent = meta.title;
-        document.getElementById('arenaGameSubtitle').textContent = meta.sub;
-        document.getElementById('pauseBtn').classList.toggle('hidden', gameKey === 'ludo');
-        document.getElementById('hudStat3').classList.toggle('hidden', gameKey === 'ludo');
-
-        if (window.Games[gameKey]) {
-          window.Games[gameKey].start();
-        }
-      },
-
-      stopActiveGame() {
-        if (this.activeGame && window.Games[this.activeGame]) {
-          window.Games[this.activeGame].stop();
-        }
-        this.activeGame = null;
-      },
-
-      showPortal() {
-        this.stopActiveGame();
-        document.getElementById('gameArenaView').classList.add('hidden');
-        document.getElementById('gameArenaView').classList.remove('flex');
-        document.getElementById('portalView').classList.remove('hidden');
-        document.getElementById('backLobbyBtn').classList.add('hidden');
-        document.getElementById('backLobbyBtn').classList.remove('flex');
-      },
-
-      restartCurrentGame() {
-        if (!this.activeGame || !window.Games[this.activeGame]) return;
-        this.isPaused = false;
-        document.getElementById('pauseOverlay').classList.add('hidden');
-        document.getElementById('canvasOverlay').classList.add('hidden');
-        window.Games[this.activeGame].restart();
-      },
-
-      togglePause() {
-        if (!this.activeGame || this.activeGame === 'ludo') return;
-        if (!document.getElementById('canvasOverlay').classList.contains('hidden')) return;
-        this.isPaused = !this.isPaused;
-        document.getElementById('pauseOverlay').classList.toggle('hidden', !this.isPaused);
-        document.getElementById('pauseIcon').textContent = this.isPaused ? '▶️' : '⏸️';
-      },
-
-      setHUD({ stat1, stat2, stat3 }) {
-        if (stat1 !== undefined) document.getElementById('hudStat1').textContent = stat1;
-        if (stat2 !== undefined) document.getElementById('hudStat2').textContent = stat2;
-        if (stat3 !== undefined) document.getElementById('hudStat3').textContent = stat3;
-      },
-
-      showOverlay({ emoji, title, message }) {
-        document.getElementById('overlayEmoji').textContent = emoji;
-        document.getElementById('overlayTitle').textContent = title;
-        document.getElementById('overlayMessage').textContent = message;
-        document.getElementById('canvasOverlay').classList.remove('hidden');
-      },
-
-      hideOverlay() {
-        document.getElementById('canvasOverlay').classList.add('hidden');
-      },
-
-      bindGlobalKeys() {
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'p' || e.key === 'P') {
-            this.togglePause();
-          }
-          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) && this.activeGame) {
-            if (document.activeElement.tagName !== 'INPUT') e.preventDefault();
-          }
-        });
-      },
-
-      // Shop & Profile Modals
-      openShopModal() {
-        this.renderShop();
-        document.getElementById('shopModal').classList.remove('hidden');
-      },
-
-      renderShop() {
-        const grid = document.getElementById('shopItemsGrid');
-        grid.innerHTML = SHOP_CATALOG.map(item => {
-          const owned = this.state.unlocked.includes(item.id);
-          const equipped = this.state.equipped[item.game] === item.id;
-          let btnHtml = '';
-          if (equipped) {
-            btnHtml = `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-xs font-extrabold">EQUIPPED</span>`;
-          } else if (owned) {
-            btnHtml = `<button onclick="App.equipItem('${item.id}')" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold">EQUIP</button>`;
-          } else {
-            const canBuy = this.state.coins >= item.price;
-            btnHtml = `<button onclick="App.buyItem('${item.id}')" class="px-3.5 py-1.5 rounded-xl ${canBuy ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold">🪙 ${item.price}</button>`;
-          }
-          return `
-            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl">${item.preview}</div>
-                <div>
-                  <div class="text-sm font-extrabold text-white">${item.name}</div>
-                  <div class="text-[11px] text-slate-400">${item.desc}</div>
-                </div>
-              </div>
-              ${btnHtml}
-            </div>
-          `;
-        }).join('');
-      },
-
-      buyItem(id) {
-        const item = SHOP_CATALOG.find(i => i.id === id);
-        if (!item || this.state.coins < item.price || this.state.unlocked.includes(id)) return;
-        this.state.coins -= item.price;
-        this.state.unlocked.push(id);
-        this.state.equipped[item.game] = id;
-        this.sfx.playWin();
-        this.unlockAchievement('collector');
-        this.save();
-        this.renderShop();
-      },
-
-      equipItem(id) {
-        const item = SHOP_CATALOG.find(i => i.id === id);
-        if (!item || !this.state.unlocked.includes(id)) return;
-        this.state.equipped[item.game] = id;
-        this.sfx.playClick();
-        this.save();
-        this.renderShop();
-      },
-
-      openProfileModal() {
-        document.getElementById('playerNameInput').value = this.state.name;
-        document.getElementById('modalLevel').textContent = this.state.level;
-        const needed = this.state.level * 100;
-        document.getElementById('modalXPText').textContent = `${this.state.xp} / ${needed} XP`;
-        document.getElementById('modalXPBar').style.width = `${Math.min(100, (this.state.xp / needed) * 100)}%`;
-
-        const list = document.getElementById('achievementsList');
-        list.innerHTML = ACHIEVEMENTS_META.map(a => {
-          const done = this.state.achievements.includes(a.id);
-          return `
-            <div class="p-3 rounded-xl border ${done ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-950 border-slate-800 opacity-65'} flex items-center justify-between">
-              <div>
-                <div class="text-xs font-extrabold ${done ? 'text-emerald-400' : 'text-slate-300'}">${done ? '✅' : '🔒'} ${a.title}</div>
-                <div class="text-[11px] text-slate-400">${a.desc}</div>
-              </div>
-              <span class="text-xs font-bold text-amber-400">+${a.reward} 🪙</span>
-            </div>
-          `;
-        }).join('');
-        document.getElementById('profileModal').classList.remove('hidden');
-      },
-
-      savePlayerName() {
-        const val = document.getElementById('playerNameInput').value.trim();
-        if (val) {
-          this.state.name = val;
-          this.save();
-          this.sfx.playClick();
-          this.toast('Saved', `Player name set to ${val}`);
-        }
-      },
-
-      closeModals() {
-        document.getElementById('shopModal').classList.add('hidden');
-        document.getElementById('profileModal').classList.add('hidden');
-      }
-    };
-
-    window.addEventListener('DOMContentLoaded', () => App.init());
-  </script>
-
-  <!-- MODULAR GAMES FOLDER -->
-  <script src="games/ludo.js"></script>
-  <script src="games/cycling.js"></script>
-  <script src="games/bike.js"></script>
-  <script src="games/car.js"></script>
-</body>
-</html>
+    <!-- PAUSE OVERLAY -->
+    <div class="game-overlay" id="pause-overlay">
+      <div class="modal-box">
+        <div class="modal-kicker" id="pause-mode-label">COASTAL SPRINT • LVL 1</div>
+        <h2 class="modal-title">RACE
